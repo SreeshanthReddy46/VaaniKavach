@@ -1,12 +1,10 @@
-"""Sarvam Prism (Decisions API) client wrapper.
-
-Note: This module is intentionally standalone and is not invoked by the
-Day 1 ``/api/roundtrip`` endpoint. Wire it into the evaluator when ready.
-"""
+"""Sarvam Prism (Decisions API) client wrapper."""
 
 from typing import Any
 
 from app.config import PRISM_MODEL, get_client
+
+DEFAULT_POLICY = "Refunds take 7 days."
 
 
 def decide(
@@ -38,7 +36,18 @@ def ask_yes_no(
     Phrase every question so that ``yes`` means good.
     """
     response = decide(state=state, questions=questions)
-    scores: dict[str, float] = {}
-    for question_id, answer in response.answers.items():
-        scores[question_id] = float(answer.noul)
-    return scores
+    return {qid: float(answer.noul) for qid, answer in response.answers.items()}
+
+
+def check(reply: str, policy: str = DEFAULT_POLICY) -> float:
+    """Return the calibrated probability that ``reply`` agrees with ``policy``."""
+    response = decide(
+        state={"policy": policy, "bot_reply": reply},
+        questions={
+            "correct": {
+                "type": "noul",
+                "instructions": "Does bot_reply agree with the policy?",
+            }
+        },
+    )
+    return float(response.answers["correct"].noul)

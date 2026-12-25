@@ -1,4 +1,4 @@
-"""Offline verification tests for the Day 1 speech round-trip API."""
+"""Offline verification tests for the Day 1 API endpoints."""
 
 from pathlib import Path
 from unittest.mock import patch
@@ -6,6 +6,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from sarvamai.core.api_error import ApiError
 
+from app.config import get_default_speaker
 from app.main import app
 
 client = TestClient(app)
@@ -16,10 +17,17 @@ def test_health_and_docs() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
+    assert body["prism_model"] == "sarvam-prism"
     assert "SARVAM_API_KEY" not in str(body)
 
     docs = client.get("/docs")
     assert docs.status_code == 200
+
+
+def test_default_speakers_for_languages() -> None:
+    assert get_default_speaker("en-IN") == "neha_en_customer"
+    assert get_default_speaker("te-IN") == "kavitha_te_narration"
+    assert get_default_speaker("hi-IN") == "aparna_hi_customer"
 
 
 def test_empty_text_returns_422_without_api_call() -> None:
@@ -65,7 +73,7 @@ def test_roundtrip_happy_path_mocked() -> None:
     ):
         resp = client.post(
             "/api/roundtrip",
-            params={"text": "When will my refund come?", "lang": "en-IN"},
+            params={"text": "When will my refund come?", "lang": "hi-IN"},
         )
     assert resp.status_code == 200
     assert resp.json() == {
@@ -74,3 +82,18 @@ def test_roundtrip_happy_path_mocked() -> None:
     }
     mock_speak.assert_called_once()
     mock_transcribe.assert_called_once()
+
+
+def test_check_endpoint_happy_path_and_validation() -> None:
+    with patch("app.main.check", return_value=0.95) as mock_check:
+        resp = client.post("/api/check", params={"reply": "Refunds take 7 days."})
+    assert resp.status_code == 200
+    assert resp.json() == {"score": 0.95}
+    mock_check.assert_called_once_with("Refunds take 7 days.")
+
+    with patch("app.main.check") as mock_check:
+        empty = client.post("/api/check", params={"reply": ""})
+        too_long = client.post("/api/check", params={"reply": "a" * 301})
+    assert empty.status_code == 422
+    assert too_long.status_code == 422
+    mock_check.assert_not_called()

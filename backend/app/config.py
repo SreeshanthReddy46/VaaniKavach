@@ -13,6 +13,7 @@ load_dotenv(ROOT_DIR / ".env")
 TTS_MODEL: str = os.getenv("TTS_MODEL", "bulbul:v4-pro").strip() or "bulbul:v4-pro"
 TTS_SPEAKER_EN: str = os.getenv("TTS_SPEAKER_EN", "neha_en_customer").strip() or "neha_en_customer"
 TTS_SPEAKER_TE: str = os.getenv("TTS_SPEAKER_TE", "kavitha_te_narration").strip() or "kavitha_te_narration"
+TTS_SPEAKER_HI: str = os.getenv("TTS_SPEAKER_HI", "aparna_hi_customer").strip() or "aparna_hi_customer"
 TTS_TIMEOUT_SECONDS: float = float(os.getenv("TTS_TIMEOUT_SECONDS", "90").strip() or "90")
 STT_MODEL: str = os.getenv("STT_MODEL", "saaras:v4").strip() or "saaras:v4"
 PRISM_MODEL: str = os.getenv("PRISM_MODEL", "sarvam-prism").strip() or "sarvam-prism"
@@ -23,6 +24,8 @@ def get_default_speaker(lang: str) -> str:
     """Return a Bulbul v4 Pro-compatible speaker voice ID for the given language code."""
     if lang.startswith("te"):
         return TTS_SPEAKER_TE
+    if lang.startswith("hi"):
+        return TTS_SPEAKER_HI
     return TTS_SPEAKER_EN
 
 
