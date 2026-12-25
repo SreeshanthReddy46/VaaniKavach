@@ -15,6 +15,7 @@ TTS_SPEAKER_EN: str = os.getenv("TTS_SPEAKER_EN", "neha_en_customer").strip() or
 TTS_SPEAKER_TE: str = os.getenv("TTS_SPEAKER_TE", "kavitha_te_narration").strip() or "kavitha_te_narration"
 TTS_TIMEOUT_SECONDS: float = float(os.getenv("TTS_TIMEOUT_SECONDS", "90").strip() or "90")
 STT_MODEL: str = os.getenv("STT_MODEL", "saaras:v4").strip() or "saaras:v4"
+PRISM_MODEL: str = os.getenv("PRISM_MODEL", "sarvam-prism").strip() or "sarvam-prism"
 AUDIO_OUTPUT_PATH: str = os.getenv("AUDIO_OUTPUT_PATH", "roundtrip.wav").strip() or "roundtrip.wav"
 
 
