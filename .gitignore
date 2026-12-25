@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Audio & local runtime data
+*.wav
+*.mp3
+*.db
+*.sqlite3
+backend/data/audio/
+
+# Node / frontend (for later days)
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
