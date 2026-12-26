@@ -16,6 +16,7 @@ TTS_SPEAKER_TE: str = os.getenv("TTS_SPEAKER_TE", "kavitha_te_narration").strip(
 TTS_SPEAKER_HI: str = os.getenv("TTS_SPEAKER_HI", "aparna_hi_customer").strip() or "aparna_hi_customer"
 TTS_TIMEOUT_SECONDS: float = float(os.getenv("TTS_TIMEOUT_SECONDS", "90").strip() or "90")
 STT_MODEL: str = os.getenv("STT_MODEL", "saaras:v4").strip() or "saaras:v4"
+LLM_MODEL: str = os.getenv("LLM_MODEL", "sarvam-105b").strip() or "sarvam-105b"
 PRISM_MODEL: str = os.getenv("PRISM_MODEL", "sarvam-prism").strip() or "sarvam-prism"
 AUDIO_OUTPUT_PATH: str = os.getenv("AUDIO_OUTPUT_PATH", "roundtrip.wav").strip() or "roundtrip.wav"
 
