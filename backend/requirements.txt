@@ -6,3 +6,4 @@ python-dotenv==1.2.4
 sarvamai==0.1.54a1
 pytest==9.2.0
 httpx==0.29.0
+httpx2==2.18.2
