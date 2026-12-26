@@ -57,7 +57,7 @@ def understand(text: str) -> dict[str, str]:
     client = get_client()
     response = client.chat.completions(
         model=LLM_MODEL,
-        reasoning_effort="none",
+        reasoning_effort="low",
         temperature=0,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
