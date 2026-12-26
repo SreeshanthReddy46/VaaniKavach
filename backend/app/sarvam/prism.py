@@ -2,9 +2,8 @@
 
 from typing import Any
 
+from app.bot.policy import POLICY
 from app.config import PRISM_MODEL, get_client
-
-DEFAULT_POLICY = "Refunds take 7 days."
 
 
 def decide(
@@ -39,15 +38,25 @@ def ask_yes_no(
     return {qid: float(answer.noul) for qid, answer in response.answers.items()}
 
 
-def check(reply: str, policy: str = DEFAULT_POLICY) -> float:
-    """Return the calibrated probability that ``reply`` agrees with ``policy``."""
+def check(
+    reply: str,
+    customer: str = "When will my refund come?",
+    expected: str = "Says refund takes 7 days",
+    policy: str = POLICY,
+) -> float:
+    """Return the calibrated probability that ``reply`` is correct, polite, and on policy."""
     response = decide(
-        state={"policy": policy, "bot_reply": reply},
+        state={
+            "policy": policy,
+            "customer": customer,
+            "expected": expected,
+            "bot_reply": reply,
+        },
         questions={
-            "correct": {
+            "good": {
                 "type": "noul",
-                "instructions": "Does bot_reply agree with the policy?",
+                "instructions": "Is bot_reply correct, polite, and in line with expected?",
             }
         },
     )
-    return float(response.answers["correct"].noul)
+    return float(response.answers["good"].noul)
