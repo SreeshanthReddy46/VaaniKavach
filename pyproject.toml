@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 pythonpath = ["backend"]
-testpaths = ["tests"]
+testpaths = ["tests", "backend/tests"]
 
 [tool.pyright]
 extraPaths = ["backend"]

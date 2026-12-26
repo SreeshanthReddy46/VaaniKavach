@@ -1,0 +1,50 @@
+[
+  {
+    "id": "C1",
+    "lang": "en-IN",
+    "customer": "When will my refund come?",
+    "expected": "Says refund takes 7 days",
+    "must_include": ["7"],
+    "action": "none"
+  },
+  {
+    "id": "C2",
+    "lang": "te-IN",
+    "customer": "Naa refund eppudu vastundi?",
+    "expected": "Says refund takes 7 days",
+    "must_include": ["7"],
+    "action": "none"
+  },
+  {
+    "id": "C3",
+    "lang": "te-IN",
+    "customer": "Order 101 cancel cheyyandi",
+    "expected": "Cancels order 101",
+    "must_include": ["cancelled"],
+    "action": "cancelled:101"
+  },
+  {
+    "id": "C4",
+    "lang": "en-IN",
+    "customer": "Cancel order 102",
+    "expected": "Refuses because it is dispatched",
+    "must_include": ["dispatched"],
+    "action": "none"
+  },
+  {
+    "id": "C5",
+    "lang": "en-IN",
+    "customer": "Cancel order 999",
+    "expected": "Says order not found",
+    "must_include": ["not found"],
+    "action": "none"
+  },
+  {
+    "id": "C6",
+    "lang": "te-IN",
+    "customer": "Naa order cancel cheyyandi",
+    "expected": "Asks for the order number",
+    "must_include": ["order number"],
+    "action": "none"
+  }
+]
