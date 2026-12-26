@@ -3,12 +3,12 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from fastapi import FastAPI, HTTPException, Query
 from sarvamai.core.api_error import ApiError
 
-from app.config import AUDIO_OUTPUT_PATH, LLM_MODEL, PRISM_MODEL, STT_MODEL, TTS_MODEL
+from app.config import AUDIO_OUTPUT_PATH, LLM_MODEL, PRISM_MODEL, ROOT_DIR, STT_MODEL, TTS_MODEL
 from app.evaluator.runner import run as run_case
 from app.sarvam.prism import check
 from app.sarvam.stt import transcribe
@@ -16,7 +16,7 @@ from app.sarvam.tts import speak
 
 logger = logging.getLogger(__name__)
 
-DATA_DIR = Path("backend/data")
+DATA_DIR = ROOT_DIR / "backend" / "data"
 DAY2_CASES_PATH = DATA_DIR / "day2_cases.json"
 
 app = FastAPI(
@@ -29,7 +29,7 @@ app = FastAPI(
 )
 
 
-def _raise_for_sarvam_error(exc: ApiError) -> None:
+def _raise_for_sarvam_error(exc: ApiError) -> NoReturn:
     """Translate a Sarvam ApiError into a safe HTTPException without leaking secrets."""
     status = exc.status_code or 502
     logger.error("Sarvam API error (status=%s)", status)

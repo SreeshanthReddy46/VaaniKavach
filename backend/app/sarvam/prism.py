@@ -1,6 +1,6 @@
 """Sarvam Prism (Decisions API) client wrapper."""
 
-from typing import Any
+from typing import Any, cast
 
 from app.bot.policy import POLICY
 from app.config import PRISM_MODEL, get_client
@@ -22,7 +22,7 @@ def decide(
     return client.decisions.create(
         model=PRISM_MODEL,
         state=state,
-        questions=questions,
+        questions=cast(Any, questions),
     )
 
 
