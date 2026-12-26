@@ -1,14 +1,20 @@
-"""VaaniKavach FastAPI application (Day 1 + Day 2)."""
+"""VaaniKavach FastAPI application (Day 1 + Day 2, hardened)."""
 
 import json
 import logging
+import os
+import secrets
+import time
+import uuid
+from collections import deque
 from pathlib import Path
-from typing import Any, NoReturn
+from threading import Lock
+from typing import Any, Literal, NoReturn
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from sarvamai.core.api_error import ApiError
 
-from app.config import AUDIO_OUTPUT_PATH, LLM_MODEL, PRISM_MODEL, ROOT_DIR, STT_MODEL, TTS_MODEL
+from app.config import LLM_MODEL, PRISM_MODEL, ROOT_DIR, STT_MODEL, TTS_MODEL
 from app.evaluator.runner import run as run_case
 from app.sarvam.prism import check
 from app.sarvam.stt import transcribe
@@ -17,7 +23,12 @@ from app.sarvam.tts import speak
 logger = logging.getLogger(__name__)
 
 DATA_DIR = ROOT_DIR / "backend" / "data"
+AUDIO_DIR = DATA_DIR / "audio"
 DAY2_CASES_PATH = DATA_DIR / "day2_cases.json"
+AllowedLang = Literal["te-IN", "en-IN", "hi-IN"]
+
+_RATE_LOCK = Lock()
+_REQUEST_TIMES: deque[float] = deque()
 
 app = FastAPI(
     title="VaaniKavach",
@@ -25,8 +36,28 @@ app = FastAPI(
         "Mock exam for voice bots — speech round trip (Bulbul v4 Pro + Saaras v4), "
         "demo delivery bot (Sarvam 105B), and calibrated evaluation (Sarvam Prism)."
     ),
-    version="0.2.0",
+    version="0.2.1",
 )
+
+
+def guard(x_app_token: str = Header(default="")) -> None:
+    """Require a valid ``X-App-Token`` header matching ``APP_TOKEN`` in the environment."""
+    token = os.getenv("APP_TOKEN", "")
+    if not token or not secrets.compare_digest(x_app_token.encode(), token.encode()):
+        raise HTTPException(status_code=401, detail="Not allowed")
+
+
+def rate_limit() -> None:
+    """Enforce a simple sliding-window rate limit on POST endpoints."""
+    limit = max(1, int(os.getenv("RATE_LIMIT_PER_MINUTE", "20")))
+    now = time.monotonic()
+    cutoff = now - 60.0
+    with _RATE_LOCK:
+        while _REQUEST_TIMES and _REQUEST_TIMES[0] < cutoff:
+            _REQUEST_TIMES.popleft()
+        if len(_REQUEST_TIMES) >= limit:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Wait a minute and retry.")
+        _REQUEST_TIMES.append(now)
 
 
 def _raise_for_sarvam_error(exc: ApiError) -> NoReturn:
@@ -64,17 +95,18 @@ def health() -> dict[str, str]:
     }
 
 
-@app.post("/api/roundtrip")
+@app.post("/api/roundtrip", dependencies=[Depends(guard), Depends(rate_limit)])
 def roundtrip(
     text: str = Query(..., min_length=1, max_length=300),
-    lang: str = Query("te-IN", pattern=r"^[a-z]{2}-[A-Z]{2}$"),
+    lang: AllowedLang = Query("te-IN"),
 ) -> dict[str, str]:
     """Convert text to speech (Bulbul v4 Pro), then transcribe it back to text (Saaras v4)."""
     if not text.strip():
         raise HTTPException(status_code=422, detail="text must not be blank.")
 
+    audio_target = AUDIO_DIR / f"roundtrip-{uuid.uuid4().hex[:12]}.wav"
     try:
-        audio_path = speak(text, AUDIO_OUTPUT_PATH, lang=lang)
+        audio_path = speak(text, audio_target, lang=lang)
         heard = transcribe(audio_path)
     except RuntimeError as exc:
         logger.error("Configuration error: %s", exc)
@@ -82,10 +114,10 @@ def roundtrip(
     except ApiError as exc:
         _raise_for_sarvam_error(exc)
 
-    return {"sent": text, "heard": heard}
+    return {"sent": text, "heard": heard, "audio": f"backend/data/audio/{audio_target.name}"}
 
 
-@app.post("/api/check")
+@app.post("/api/check", dependencies=[Depends(guard), Depends(rate_limit)])
 def check_reply(
     reply: str = Query(..., min_length=1, max_length=300),
 ) -> dict[str, float]:
@@ -104,7 +136,7 @@ def check_reply(
     return {"score": score}
 
 
-@app.post("/api/run/{case_id}")
+@app.post("/api/run/{case_id}", dependencies=[Depends(guard), Depends(rate_limit)])
 def run_one(case_id: str, buggy: bool = False) -> dict[str, Any]:
     """Run a single Day 2 test case end to end."""
     for case in load_cases():
@@ -119,7 +151,7 @@ def run_one(case_id: str, buggy: bool = False) -> dict[str, Any]:
     raise HTTPException(status_code=404, detail=f"Unknown test case: {case_id}")
 
 
-@app.post("/api/run-all")
+@app.post("/api/run-all", dependencies=[Depends(guard), Depends(rate_limit)])
 def run_all(buggy: bool = False) -> list[dict[str, Any]]:
     """Run all Day 2 test cases and save the results to JSON."""
     results: list[dict[str, Any]] = []

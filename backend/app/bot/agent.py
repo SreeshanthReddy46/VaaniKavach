@@ -8,10 +8,26 @@ cannot invent policy terms.
 for live hackathon demos showing VaaniKavach catching a policy defect.
 """
 
+import re
 from typing import Any
 
 from app.bot.policy import DELIVERY_RANGE_DAYS, ORDERS, REFUND_DAYS
 from app.sarvam.llm import understand
+
+NEGATED_CANCEL_PATTERN = re.compile(
+    r"\b("
+    r"don'?t\s+cancel|do\s+not\s+cancel|never\s+cancel|no\s+cancel|not\s+cancel|"
+    r"don'?t\s+want\s+to\s+cancel|only\s+(?:tell|check|give)\s+(?:me\s+)?(?:its\s+)?status|"
+    r"cancel\s+cheyy?oddu|cancel\s+vaddu|cancel\s+mat|cancel\s+nahi|"
+    r"రద్దు\s*చేయొద్దు|రద్దు\s*వద్దు|कैंसिल\s*मत|कैंसिल\s*नहीं"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _is_negated_cancel(text: str) -> bool:
+    """Return True if the customer explicitly told the bot NOT to cancel."""
+    return bool(NEGATED_CANCEL_PATTERN.search(text))
 
 
 def handle(text: str, buggy: bool = False) -> dict[str, Any]:
@@ -20,6 +36,9 @@ def handle(text: str, buggy: bool = False) -> dict[str, Any]:
     intent = str(info.get("intent") or "unknown")
     order_id = str(info.get("order_id") or "")
     action = "none"
+
+    if intent == "cancel" and _is_negated_cancel(text):
+        intent = "unknown"
 
     if intent == "refund_time":
         days = 2 if buggy else REFUND_DAYS

@@ -2,14 +2,24 @@
 
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.bot.agent import handle
 from app.evaluator.rules import action_ok, explain_verdict, facts_ok, verdict
-from app.main import app
+from app.main import _REQUEST_TIMES, app
 from app.sarvam.llm import parse_intent_payload
 
 client = TestClient(app)
+TEST_TOKEN = "test-secret-token"
+AUTH_HEADERS = {"X-App-Token": TEST_TOKEN}
+
+
+@pytest.fixture(autouse=True)
+def _configure_auth_and_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_TOKEN", TEST_TOKEN)
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "100")
+    _REQUEST_TIMES.clear()
 
 
 def test_number_words() -> None:
@@ -86,7 +96,20 @@ def test_bot_cancel_cases() -> None:
     assert "order number" in ask_id["reply"]
 
 
+def test_bot_negated_cancel_never_cancels() -> None:
+    # Even if the LLM misclassifies intent as "cancel", the deterministic guard blocks it.
+    with patch("app.bot.agent.understand", return_value={"intent": "cancel", "order_id": "101"}):
+        for phrase in (
+            "Don't cancel order 101",
+            "Do not cancel order 101, only tell me its status.",
+            "Order 101 cancel cheyyoddu",
+            "Order 101 cancel mat karo",
+        ):
+            result = handle(phrase)
+            assert result["action"] == "none"
+
+
 def test_unknown_case_returns_404() -> None:
-    resp = client.post("/api/run/C99")
+    resp = client.post("/api/run/C99", headers=AUTH_HEADERS)
     assert resp.status_code == 404
     assert "C99" in resp.json()["detail"]

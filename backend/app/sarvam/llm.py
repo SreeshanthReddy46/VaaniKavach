@@ -20,7 +20,10 @@ SYSTEM_PROMPT = (
     "Rules:\n"
     "- refund_time: asking when or how long a refund takes.\n"
     "- delivery_time: asking when or how long delivery takes.\n"
-    "- cancel: asking to cancel an order (extract numeric order_id if mentioned, else \"\").\n"
+    "- cancel: asking to cancel an order (extract numeric order_id if mentioned, else \"\"). "
+    "IMPORTANT: If the customer says NOT to cancel (e.g., \"don't cancel\", \"do not cancel\", "
+    "\"no, only tell me its status\", \"cancel cheyyoddu\", \"cancel vaddu\", \"cancel mat karo\", "
+    "\"cancel nahi\"), do NOT return cancel — return \"unknown\".\n"
     "- unknown: anything else.\n"
     "- Never invent an order_id that is not in the message."
 )
