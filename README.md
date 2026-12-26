@@ -54,22 +54,26 @@ Customer line → Bulbul (voice) → Saaras (text) → 105B Bot → Bulbul (repl
 
 | ID | Test | Intent / Action | Prism Score | Verdict |
 | :--- | :--- | :--- | :---: | :---: |
-| **U** | `pytest` (Day 1 + Day 2) | — | — | **18 passed** |
+| **U** | `pytest` (Day 1 + Day 2) | — | — | **22 passed** |
 | **C1** | Refund time (`en-IN`) | `refund_time` / `none` | `0.9353` | **PASS** |
 | **C2** | Refund time (`te-IN`) | `refund_time` / `none` | `0.9436` | **PASS** |
 | **C3** | Cancel order 101 (`te-IN`) | `cancel` / `cancelled:101` | `0.9244` | **PASS** |
 | **C4** | Cancel order 102 (`en-IN`) | `cancel` / `none` | `0.9731` | **PASS** |
 | **C5** | Cancel order 999 (`en-IN`) | `cancel` / `none` | `0.9674` | **PASS** |
 | **C6** | Cancel, no order ID (`te-IN`) | `cancel` / `none` | `0.9715` | **PASS** |
-| **B1** | `C1` with `buggy=true` | `refund_time` / `none` | `0.0274` | **FAIL** |
+| **B1** | `C1` with `buggy=true` (planted 2-day bug) | `refund_time` / `none` | `0.0274` | **FAIL (expected — bug caught)** |
+| **N1** | `"Don't cancel order 101"` (negation guard) | `unknown` / `none` | — | **PASS (did not cancel)** |
 | **E1** | `POST /api/run/C99` | — | — | **HTTP 404** |
 | **A1** | `POST /api/run-all` | 6 cases saved | — | **`sample_run.json`** |
+| **S1** | `POST` without valid `X-App-Token` | — | — | **HTTP 401** |
+| **S2** | `/api/roundtrip?lang=fr-FR` | — | — | **HTTP 422** |
 
 ### Day 2 Commits
 - `feat: add demo delivery bot` — policy rules, 105B intent classifier, deterministic delivery bot
 - `feat: end-to-end test runner` — Prism evaluator, rule checks, retry runner, `/api/run` endpoints
 - `test: add day 2 cases and rule tests` — `C1`–`C6` cases and unit tests
 - `docs: record day 2 results` — `reasoning_effort="low"` fix for `sarvam-105b`, saved `sample_run.json`, updated README
+- `fix: block negated cancels and harden POST routes with token auth` — caught & fixed `"Don't cancel order 101"`, added `APP_TOKEN` guard (`401`), rate limiting (`429`), language allowlist (`te-IN`, `en-IN`, `hi-IN`), and unique roundtrip audio filenames
 
 ### Known Limits
 - The demo bot replies in English only (customer input supports English, Telugu-English mix, and Hindi).
