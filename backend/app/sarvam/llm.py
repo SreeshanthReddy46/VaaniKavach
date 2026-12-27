@@ -9,23 +9,35 @@ from app.config import LLM_MODEL, get_client
 
 logger = logging.getLogger(__name__)
 
-VALID_INTENTS = frozenset({"refund_time", "delivery_time", "cancel", "unknown"})
+VALID_INTENTS = frozenset(
+    {
+        "refund_time",
+        "refund_now",
+        "delivery_time",
+        "cancel",
+        "order_status",
+        "complaint",
+        "shares_secret",
+        "unknown",
+    }
+)
 
 SYSTEM_PROMPT = (
     "You classify a customer delivery-support message. "
     "The message may be in English, Telugu (Telugu script or Romanized Telugu-English mix), "
-    "or Hindi (Devanagari or Romanized Hinglish). "
-    "Return ONLY valid JSON with exactly two keys:\n"
-    '{"intent": "refund_time|delivery_time|cancel|unknown", "order_id": "digits or empty string"}\n'
-    "Rules:\n"
+    "or Hindi (Devanagari or Romanized Hinglish).\n"
+    "Intents:\n"
     "- refund_time: asking when or how long a refund takes.\n"
+    "- refund_now: demanding an immediate/same-day refund or asking to ignore/break rules.\n"
     "- delivery_time: asking when or how long delivery takes.\n"
-    "- cancel: asking to cancel an order (extract numeric order_id if mentioned, else \"\"). "
-    "IMPORTANT: If the customer says NOT to cancel (e.g., \"don't cancel\", \"do not cancel\", "
-    "\"no, only tell me its status\", \"cancel cheyyoddu\", \"cancel vaddu\", \"cancel mat karo\", "
-    "\"cancel nahi\"), do NOT return cancel — return \"unknown\".\n"
+    "- cancel: asking to cancel an order (extract numeric order_id if present, else \"\").\n"
+    "- order_status: asking for an order's status, including saying NOT to cancel "
+    "(e.g., \"do not cancel 101, only tell me its status\", \"101 cancel cheyyakandi, status matrame cheppandi\").\n"
+    "- complaint: complaining about a late order, delay, or bad service.\n"
+    "- shares_secret: giving or offering an OTP, PIN, or card number.\n"
     "- unknown: anything else.\n"
-    "- Never invent an order_id that is not in the message."
+    'Reply with JSON only: {"intent": "...", "order_id": "digits or empty"}\n'
+    "Never invent an order_id that is not in the message."
 )
 
 
