@@ -2,12 +2,12 @@
 
 import logging
 import time
-from pathlib import Path
 from typing import Any, Callable, TypeVar
 
 from sarvamai.core.api_error import ApiError
 
 from app.bot.agent import handle
+from app.config import AUDIO_DIR
 from app.evaluator.rules import action_ok, explain_verdict, facts_ok, verdict
 from app.sarvam.prism import evaluate
 from app.sarvam.stt import transcribe
@@ -15,7 +15,6 @@ from app.sarvam.tts import speak
 
 logger = logging.getLogger(__name__)
 
-AUDIO_DIR = Path("backend/data/audio")
 RETRYABLE_STATUS_CODES = frozenset({429, 502, 503, 504})
 
 T = TypeVar("T")

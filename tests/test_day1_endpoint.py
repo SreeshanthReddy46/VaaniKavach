@@ -23,6 +23,10 @@ def _configure_auth_and_rate(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_health_and_docs() -> None:
+    root = client.get("/")
+    assert root.status_code == 200
+    assert root.json()["status"] == "ok"
+
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.json()

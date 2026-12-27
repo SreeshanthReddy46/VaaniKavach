@@ -11,9 +11,18 @@ from threading import Lock
 from typing import Any, Literal, NoReturn
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from sarvamai.core.api_error import ApiError
 
-from app.config import LLM_MODEL, PRISM_MODEL, ROOT_DIR, STT_MODEL, TTS_MODEL
+from app.config import (
+    ALLOWED_ORIGINS,
+    AUDIO_DIR,
+    LLM_MODEL,
+    PRISM_MODEL,
+    STT_MODEL,
+    TTS_MODEL,
+    WRITABLE_DATA_DIR,
+)
 from app.evaluator.cases import load_cases
 from app.evaluator.runner import run as run_case
 from app.sarvam.prism import check
@@ -22,8 +31,6 @@ from app.sarvam.tts import speak
 
 logger = logging.getLogger(__name__)
 
-DATA_DIR = ROOT_DIR / "backend" / "data"
-AUDIO_DIR = DATA_DIR / "audio"
 AllowedLang = Literal["te-IN", "en-IN", "hi-IN"]
 
 _RATE_LOCK = Lock()
@@ -36,7 +43,15 @@ app = FastAPI(
         "10-scenario demo delivery bot (Sarvam 105B), and calibrated fact/action/tone "
         "evaluation (Sarvam Prism)."
     ),
-    version="0.3.0",
+    version="0.3.1",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -75,6 +90,17 @@ def _raise_for_sarvam_error(exc: ApiError) -> NoReturn:
     else:
         detail = f"Sarvam API error (HTTP {status})."
     raise HTTPException(status_code=status, detail=detail) from exc
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    """Welcome endpoint so the live backend URL returns 200 instead of 404."""
+    return {
+        "service": "VaaniKavach API",
+        "status": "ok",
+        "health": "/health",
+        "docs": "/docs",
+    }
 
 
 @app.get("/health")
@@ -164,9 +190,9 @@ def run_all(buggy: bool = False) -> list[dict[str, Any]]:
                 }
             )
 
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    WRITABLE_DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_name = "buggy_run.json" if buggy else "sample_run.json"
-    output_path = DATA_DIR / output_name
+    output_path = WRITABLE_DATA_DIR / output_name
     with output_path.open("w", encoding="utf-8") as handle:
         json.dump(results, handle, ensure_ascii=False, indent=2)
     return results

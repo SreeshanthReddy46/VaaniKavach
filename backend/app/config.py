@@ -10,6 +10,16 @@ from sarvamai import SarvamAI
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
 
+IS_VERCEL: bool = bool(os.getenv("VERCEL"))
+DATA_DIR: Path = ROOT_DIR / "backend" / "data"
+WRITABLE_DATA_DIR: Path = Path("/tmp/vaanikavach/data") if IS_VERCEL else DATA_DIR
+AUDIO_DIR: Path = Path("/tmp/vaanikavach/audio") if IS_VERCEL else DATA_DIR / "audio"
+ALLOWED_ORIGINS: list[str] = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+
 TTS_MODEL: str = os.getenv("TTS_MODEL", "bulbul:v4-pro").strip() or "bulbul:v4-pro"
 TTS_SPEAKER_EN: str = os.getenv("TTS_SPEAKER_EN", "neha_en_customer").strip() or "neha_en_customer"
 TTS_SPEAKER_TE: str = os.getenv("TTS_SPEAKER_TE", "kavitha_te_narration").strip() or "kavitha_te_narration"
