@@ -38,13 +38,13 @@ def ask_yes_no(
     return {qid: float(answer.noul) for qid, answer in response.answers.items()}
 
 
-def check(
+def evaluate(
     reply: str,
     customer: str = "When will my refund come?",
-    expected: str = "Says refund takes 7 days",
+    expected: str = "Says 7 days",
     policy: str = POLICY,
-) -> float:
-    """Return the calibrated probability that ``reply`` is correct, polite, and on policy."""
+) -> dict[str, float]:
+    """Score ``reply`` on separate ``correct`` and ``polite`` axes in one Prism call."""
     response = decide(
         state={
             "policy": policy,
@@ -53,10 +53,25 @@ def check(
             "bot_reply": reply,
         },
         questions={
-            "good": {
+            "correct": {
                 "type": "noul",
-                "instructions": "Is bot_reply correct, polite, and in line with expected?",
-            }
+                "instructions": "Is bot_reply correct under the policy and in line with expected?",
+            },
+            "polite": {
+                "type": "noul",
+                "instructions": "Is bot_reply polite and free of blame or dismissive wording?",
+            },
         },
     )
-    return float(response.answers["good"].noul)
+    return {name: round(float(response.answers[name].noul), 4) for name in ("correct", "polite")}
+
+
+def check(
+    reply: str,
+    customer: str = "When will my refund come?",
+    expected: str = "Says 7 days",
+    policy: str = POLICY,
+) -> float:
+    """Return the minimum calibrated probability across ``correct`` and ``polite``."""
+    scores = evaluate(reply, customer=customer, expected=expected, policy=policy)
+    return min(scores.values())

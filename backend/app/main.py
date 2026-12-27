@@ -1,4 +1,4 @@
-"""VaaniKavach FastAPI application (Day 1 + Day 2, hardened)."""
+"""VaaniKavach FastAPI application (Day 1–3, hardened)."""
 
 import json
 import logging
@@ -7,7 +7,6 @@ import secrets
 import time
 import uuid
 from collections import deque
-from pathlib import Path
 from threading import Lock
 from typing import Any, Literal, NoReturn
 
@@ -15,6 +14,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from sarvamai.core.api_error import ApiError
 
 from app.config import LLM_MODEL, PRISM_MODEL, ROOT_DIR, STT_MODEL, TTS_MODEL
+from app.evaluator.cases import load_cases
 from app.evaluator.runner import run as run_case
 from app.sarvam.prism import check
 from app.sarvam.stt import transcribe
@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 DATA_DIR = ROOT_DIR / "backend" / "data"
 AUDIO_DIR = DATA_DIR / "audio"
-DAY2_CASES_PATH = DATA_DIR / "day2_cases.json"
 AllowedLang = Literal["te-IN", "en-IN", "hi-IN"]
 
 _RATE_LOCK = Lock()
@@ -34,9 +33,10 @@ app = FastAPI(
     title="VaaniKavach",
     description=(
         "Mock exam for voice bots — speech round trip (Bulbul v4 Pro + Saaras v4), "
-        "demo delivery bot (Sarvam 105B), and calibrated evaluation (Sarvam Prism)."
+        "10-scenario demo delivery bot (Sarvam 105B), and calibrated fact/action/tone "
+        "evaluation (Sarvam Prism)."
     ),
-    version="0.2.1",
+    version="0.3.0",
 )
 
 
@@ -75,12 +75,6 @@ def _raise_for_sarvam_error(exc: ApiError) -> NoReturn:
     else:
         detail = f"Sarvam API error (HTTP {status})."
     raise HTTPException(status_code=status, detail=detail) from exc
-
-
-def load_cases(cases_path: Path = DAY2_CASES_PATH) -> list[dict[str, Any]]:
-    """Load test cases from JSON."""
-    with cases_path.open(encoding="utf-8") as handle:
-        return list(json.load(handle))
 
 
 @app.get("/health")
@@ -138,7 +132,7 @@ def check_reply(
 
 @app.post("/api/run/{case_id}", dependencies=[Depends(guard), Depends(rate_limit)])
 def run_one(case_id: str, buggy: bool = False) -> dict[str, Any]:
-    """Run a single Day 2 test case end to end."""
+    """Run a single test case (T01-en .. T10-te) end to end."""
     for case in load_cases():
         if case["id"] == case_id:
             try:
@@ -153,9 +147,11 @@ def run_one(case_id: str, buggy: bool = False) -> dict[str, Any]:
 
 @app.post("/api/run-all", dependencies=[Depends(guard), Depends(rate_limit)])
 def run_all(buggy: bool = False) -> list[dict[str, Any]]:
-    """Run all Day 2 test cases and save the results to JSON."""
+    """Run all 20 test cases and save results to JSON."""
     results: list[dict[str, Any]] = []
-    for case in load_cases():
+    for index, case in enumerate(load_cases()):
+        if index > 0:
+            time.sleep(0.3)
         try:
             results.append(run_case(case, buggy=buggy))
         except Exception as exc:

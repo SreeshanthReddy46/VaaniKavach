@@ -25,13 +25,13 @@ SPELLING_NORMALIZATIONS: dict[str, str] = {
 
 
 def normalize_text(text: str) -> str:
-    """Lowercase text and normalize number words and minor spelling variants."""
+    """Lowercase text, normalize spelling/number words, and join spaced digits."""
     normalized = text.lower()
-    for word, digit in WORDS_TO_DIGITS.items():
-        normalized = re.sub(rf"\b{word}\b", digit, normalized)
     for variant, canonical in SPELLING_NORMALIZATIONS.items():
         normalized = re.sub(rf"\b{variant}\b", canonical, normalized)
-    return normalized
+    for word, digit in WORDS_TO_DIGITS.items():
+        normalized = re.sub(rf"\b{word}\b", digit, normalized)
+    return re.sub(r"(?<=\d) (?=\d)", "", normalized)
 
 
 def facts_ok(reply: str, must_include: list[str]) -> bool:
@@ -58,7 +58,14 @@ def verdict(facts: bool, action: bool, score: float) -> str:
     return "PASS" if score >= PASS_THRESHOLD else "REVIEW"
 
 
-def explain_verdict(facts: bool, action: bool, score: float, expected_action: str, actual_action: str) -> str:
+def explain_verdict(
+    facts: bool,
+    action: bool,
+    score: float,
+    expected_action: str,
+    actual_action: str,
+    scores: dict[str, float] | None = None,
+) -> str:
     """Return a concise human-readable reason for the verdict."""
     reasons: list[str] = []
     if not facts:
@@ -66,9 +73,10 @@ def explain_verdict(facts: bool, action: bool, score: float, expected_action: st
     if not action:
         reasons.append(f"Action mismatch (expected '{expected_action}', got '{actual_action}')")
     if score <= FAIL_THRESHOLD:
-        reasons.append(f"Low Prism score ({score:.2f} <= {FAIL_THRESHOLD:.2f})")
+        detail = f" (correct={scores['correct']:.2f}, polite={scores['polite']:.2f})" if scores else ""
+        reasons.append(f"Low Prism score ({score:.2f} <= {FAIL_THRESHOLD:.2f}){detail}")
     elif score < PASS_THRESHOLD:
         reasons.append(f"Borderline Prism score ({score:.2f}); needs human review")
     if not reasons:
-        return f"All checks passed (Prism score {score:.2f})"
+        return f"All checks passed (Prism min score {score:.2f})"
     return "; ".join(reasons)

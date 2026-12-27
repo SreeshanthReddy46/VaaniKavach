@@ -9,7 +9,7 @@ from sarvamai.core.api_error import ApiError
 
 from app.bot.agent import handle
 from app.evaluator.rules import action_ok, explain_verdict, facts_ok, verdict
-from app.sarvam.prism import check
+from app.sarvam.prism import evaluate
 from app.sarvam.stt import transcribe
 from app.sarvam.tts import speak
 
@@ -63,12 +63,20 @@ def run(case: dict[str, Any], buggy: bool = False) -> dict[str, Any]:
     _with_retry(lambda: speak(bot["reply"], bot_audio, lang="en-IN"))
     said = _with_retry(lambda: transcribe(bot_audio))
 
-    # 4. Evaluation: deterministic rules + Sarvam Prism
+    # 4. Evaluation: deterministic rules + Sarvam Prism (correct + polite)
     facts_passed = facts_ok(said, must_include)
     action_passed = action_ok(bot["action"], expected_action)
-    score = _with_retry(lambda: check(said, customer=heard, expected=expected_text))
+    scores = _with_retry(lambda: evaluate(said, customer=heard, expected=expected_text))
+    score = min(scores.values())
     final_verdict = verdict(facts_passed, action_passed, score)
-    reason = explain_verdict(facts_passed, action_passed, score, expected_action, bot["action"])
+    reason = explain_verdict(
+        facts_passed,
+        action_passed,
+        score,
+        expected_action,
+        bot["action"],
+        scores=scores,
+    )
 
     return {
         "id": case_id,
@@ -84,6 +92,7 @@ def run(case: dict[str, Any], buggy: bool = False) -> dict[str, Any]:
         "expected_action": expected_action,
         "facts": facts_passed,
         "action_ok": action_passed,
+        "scores": scores,
         "score": round(score, 4),
         "verdict": final_verdict,
         "reason": reason,
