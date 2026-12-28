@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { AboutSection } from "@/components/AboutSection";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
@@ -13,23 +14,25 @@ export default function HomePage() {
   const [introDone, setIntroDone] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#0F0E0D]">
-      {!introDone && <IntroSplash onComplete={() => setIntroDone(true)} />}
+    <MotionConfig reducedMotion="user" transition={{ ease: [0.22, 1, 0.36, 1] }}>
+      <div className="min-h-screen bg-[#FAF7F2] text-[#0F0E0D]">
+        {!introDone && <IntroSplash onComplete={() => setIntroDone(true)} />}
 
-      <div
-        className={`transition-opacity duration-700 ${
-          introDone ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <Navbar />
-        <main>
-          <Hero />
-          <SarvamWaveMarquee />
-          <ReplayLab />
-          <AboutSection />
-        </main>
-        <Footer />
+        <div
+          className={`transition-opacity duration-700 ${
+            introDone ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <Navbar />
+          <main>
+            <Hero />
+            <SarvamWaveMarquee />
+            <ReplayLab />
+            <AboutSection />
+          </main>
+          <Footer />
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 }
