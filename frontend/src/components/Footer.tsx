@@ -5,9 +5,10 @@ import { motion } from "framer-motion";
 import { BotEyes } from "@/components/BotEyes";
 
 const FOOTER_LINKS = [
-  { label: "How it works", href: "#about" },
-  { label: "Replay Lab", href: "#replay" },
-  { label: "Limits", href: "#limits" },
+  { label: "How it works", href: "/#about" },
+  { label: "Replay Lab", href: "/#replay" },
+  { label: "Docs", href: "/docs" },
+  { label: "Limits", href: "/#limits" },
   { label: "GitHub", href: "https://github.com/SreeshanthReddy46/VaaniKavach", external: true },
   { label: "Sarvam AI", href: "https://www.sarvam.ai", external: true },
 ];

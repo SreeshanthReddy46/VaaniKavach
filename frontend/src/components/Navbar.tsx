@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { id: "overview", href: "#overview", label: "Overview" },
   { id: "replay", href: "#replay", label: "Replay Lab" },
   { id: "about", href: "#about", label: "About" },
-  { id: "limits", href: "#limits", label: "Limits" },
+  { id: "docs", href: "/docs", label: "Docs" },
 ];
 
 function RollingLabel({ text }: { text: string }) {
@@ -48,9 +48,9 @@ export function Navbar() {
         }
       }
 
-      // Snap to Limits when scrolled to the bottom of the page.
+      // Snap to About when scrolled near the bottom of the home page.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
-        current = "limits";
+        current = "about";
       }
       setActiveId(current);
     };
