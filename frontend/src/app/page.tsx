@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { AboutSection } from "@/components/AboutSection";
 import { Footer } from "@/components/Footer";
+import { GyroscopeCursor } from "@/components/GyroscopeCursor";
 import { Hero } from "@/components/Hero";
 import { IntroSplash } from "@/components/IntroSplash";
 import { Navbar } from "@/components/Navbar";
@@ -16,6 +17,7 @@ export default function HomePage() {
   return (
     <MotionConfig reducedMotion="user" transition={{ ease: [0.22, 1, 0.36, 1] }}>
       <div className="min-h-screen bg-[#FAF7F2] text-[#0F0E0D]">
+        <GyroscopeCursor />
         {!introDone && <IntroSplash onComplete={() => setIntroDone(true)} />}
 
         <div

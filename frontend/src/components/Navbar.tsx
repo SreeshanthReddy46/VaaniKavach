@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BotEyes } from "@/components/BotEyes";
 
@@ -33,41 +33,35 @@ export function Navbar() {
   const [activeId, setActiveId] = useState<string>("overview");
   const [open, setOpen] = useState(false);
 
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 44);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const updateNav = () => {
+      setScrolled(window.scrollY > 44);
 
-  // Track active section in view so the liquid indicator glides between links.
-  useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
+      const probeLine = window.innerHeight * 0.36;
+      let current = NAV_LINKS[0].id;
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeLine) {
+          current = link.id;
         }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
+      }
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+      // Snap to Limits when scrolled to the bottom of the page.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+        current = "limits";
+      }
+      setActiveId(current);
+    };
+
+    updateNav();
+    window.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateNav);
+      window.removeEventListener("resize", updateNav);
+    };
   }, []);
 
   return (
@@ -91,15 +85,6 @@ export function Navbar() {
             : "rounded-2xl border border-transparent bg-transparent px-2 py-3 sm:px-4"
         }`}
       >
-        {/* Scroll-progress hairline gliding along the bottom edge */}
-        <motion.span
-          aria-hidden="true"
-          style={{ scaleX: smoothProgress, transformOrigin: "left center" }}
-          className={`absolute right-0 bottom-0 left-0 h-[2px] bg-[#0F0E0D] transition-opacity duration-300 ${
-            scrolled ? "opacity-85" : "opacity-0"
-          }`}
-        />
-
         <div className="flex items-center justify-between gap-4">
           <a href="#top" className="group flex shrink-0 items-center gap-3">
             <BotEyes
@@ -128,7 +113,7 @@ export function Navbar() {
                     <motion.span
                       layoutId="nav-active-underline"
                       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="absolute right-3.5 bottom-0.5 left-3.5 h-[1.5px] bg-[#0F0E0D]"
+                      className="absolute right-3.5 bottom-0.5 left-3.5 h-[2px] bg-[#0F0E0D]"
                     />
                   )}
                 </a>
@@ -203,7 +188,9 @@ export function Navbar() {
                     setActiveId(link.id);
                     setOpen(false);
                   }}
-                  className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-[-0.02em] text-[#0F0E0D]"
+                  className={`font-[family-name:var(--font-display)] text-xl font-semibold tracking-[-0.02em] ${
+                    activeId === link.id ? "text-[#0F0E0D] underline underline-offset-4" : "text-[#6E665C]"
+                  }`}
                 >
                   {link.label}
                 </motion.a>
