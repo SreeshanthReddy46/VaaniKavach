@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BotEyes } from "@/components/BotEyes";
 
 const NAV_LINKS = [
-  { id: "overview", href: "#overview", label: "Overview" },
-  { id: "replay", href: "#replay", label: "Replay Lab" },
-  { id: "about", href: "#about", label: "About" },
+  { id: "overview", href: "/#overview", label: "Overview" },
+  { id: "replay", href: "/#replay", label: "Replay Lab" },
+  { id: "about", href: "/#about", label: "About" },
   { id: "docs", href: "/docs", label: "Docs" },
 ];
 
@@ -29,17 +31,24 @@ function RollingLabel({ text }: { text: string }) {
 }
 
 export function Navbar() {
+  const pathname = usePathname();
+  const isDocsPage = pathname === "/docs";
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState<string>("overview");
+  const [activeId, setActiveId] = useState<string>(isDocsPage ? "docs" : "overview");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const updateNav = () => {
       setScrolled(window.scrollY > 44);
+      if (isDocsPage) {
+        setActiveId("docs");
+        return;
+      }
 
       const probeLine = window.innerHeight * 0.36;
       let current = NAV_LINKS[0].id;
       for (const link of NAV_LINKS) {
+        if (link.id === "docs") continue;
         const el = document.getElementById(link.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -62,7 +71,9 @@ export function Navbar() {
       window.removeEventListener("scroll", updateNav);
       window.removeEventListener("resize", updateNav);
     };
-  }, []);
+  }, [isDocsPage]);
+
+  const useLightText = !scrolled && !isDocsPage;
 
   return (
     <header className="pointer-events-none fixed top-0 right-0 left-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
@@ -86,31 +97,31 @@ export function Navbar() {
         }`}
       >
         <div className="flex items-center justify-between gap-4">
-          <a href="#top" className="group flex shrink-0 items-center gap-3">
+          <Link href="/" className="group flex shrink-0 items-center gap-3">
             <BotEyes
               size="sm"
-              inverted={!scrolled}
+              inverted={useLightText}
               className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"
             />
             <span
               className={`font-[family-name:var(--font-display)] text-base font-bold tracking-[-0.03em] transition-colors duration-300 sm:text-lg ${
-                scrolled ? "text-[#0F0E0D]" : "text-[#FAF7F2]"
+                useLightText ? "text-[#FAF7F2]" : "text-[#0F0E0D]"
               }`}
             >
               VaaniKavach
             </span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {NAV_LINKS.map((link) => {
               const isActive = activeId === link.id;
               return (
-                <a
+                <Link
                   key={link.id}
                   href={link.href}
                   onClick={() => setActiveId(link.id)}
                   className={`group relative px-3.5 py-2 text-sm font-medium transition-colors ${
-                    scrolled
+                    !useLightText
                       ? isActive
                         ? "text-[#0F0E0D]"
                         : "text-[#6E665C] hover:text-[#0F0E0D]"
@@ -125,34 +136,32 @@ export function Navbar() {
                       layoutId="nav-active-underline"
                       transition={{ type: "spring", stiffness: 360, damping: 32 }}
                       className={`absolute right-3.5 bottom-0.5 left-3.5 h-[2px] ${
-                        scrolled ? "bg-[#0F0E0D]" : "bg-[#FAF7F2]"
+                        !useLightText ? "bg-[#0F0E0D]" : "bg-[#FAF7F2]"
                       }`}
                     />
                   )}
-                </a>
+                </Link>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2">
-            <motion.a
-              href="#replay"
-              whileHover={{ scale: 1.05, y: -1 }}
-              whileTap={{ scale: 0.96 }}
+            <Link
+              href="/#replay"
               className={`hidden border-b pb-0.5 text-sm font-semibold transition-all hover:opacity-70 md:inline-block ${
-                scrolled
+                !useLightText
                   ? "border-[#0F0E0D] text-[#0F0E0D]"
                   : "border-[#FAF7F2] text-[#FAF7F2]"
               }`}
             >
               Listen
-            </motion.a>
+            </Link>
 
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition md:hidden ${
-                scrolled
+                !useLightText
                   ? "border-[#0F0E0D]/15 text-[#0F0E0D] hover:bg-[#0F0E0D] hover:text-[#FAF7F2]"
                   : "border-[#FAF7F2]/30 text-[#FAF7F2] hover:bg-[#FAF7F2] hover:text-[#0F0E0D]"
               }`}
@@ -198,13 +207,10 @@ export function Navbar() {
             aria-label="Mobile"
           >
             <div className="flex flex-col gap-4">
-              {NAV_LINKS.map((link, index) => (
-                <motion.a
+              {NAV_LINKS.map((link) => (
+                <Link
                   key={link.id}
                   href={link.href}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.28 }}
                   onClick={() => {
                     setActiveId(link.id);
                     setOpen(false);
@@ -214,7 +220,7 @@ export function Navbar() {
                   }`}
                 >
                   {link.label}
-                </motion.a>
+                </Link>
               ))}
             </div>
           </motion.nav>
