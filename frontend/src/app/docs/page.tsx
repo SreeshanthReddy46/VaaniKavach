@@ -1,14 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Copy, Check } from "lucide-react";
-import { useState } from "react";
 import { BotEyes } from "@/components/BotEyes";
 import { Footer } from "@/components/Footer";
 
 const TOC = [
   { id: "overview", label: "Overview" },
+  { id: "architecture", label: "Architecture & Safety" },
   { id: "quickstart", label: "Quick Start" },
   { id: "connect", label: "Connect & Deploy" },
   { id: "api", label: "API Reference" },
@@ -64,6 +65,34 @@ function NoteBlock({
 }
 
 export default function DocsPage() {
+  const [activeId, setActiveId] = useState<string>(TOC[0].id);
+
+  useEffect(() => {
+    const updateActive = () => {
+      const probe = window.innerHeight * 0.28;
+      let current = TOC[0].id;
+      for (const item of TOC) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= probe) {
+          current = item.id;
+        }
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60) {
+        current = TOC[TOC.length - 1].id;
+      }
+      setActiveId(current);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0F0E0D]">
       {/* Minimal docs header */}
@@ -117,21 +146,36 @@ export default function DocsPage() {
         </motion.div>
 
         <div className="grid gap-12 lg:grid-cols-[200px_1fr]">
-          {/* Sticky TOC */}
+          {/* Sticky TOC with scroll-synced active highlight */}
           <aside className="hidden lg:block">
-            <nav className="sticky top-28 flex flex-col gap-2.5 text-sm" aria-label="On this page">
-              <span className="mb-1 text-[11px] font-semibold tracking-[0.22em] text-[#6E665C] uppercase">
+            <nav className="sticky top-28 flex flex-col gap-1 text-sm" aria-label="On this page">
+              <span className="mb-2 text-[11px] font-semibold tracking-[0.22em] text-[#6E665C] uppercase">
                 On this page
               </span>
-              {TOC.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="text-[#6E665C] transition hover:text-[#0F0E0D]"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {TOC.map((item) => {
+                const active = activeId === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => setActiveId(item.id)}
+                    className={`relative py-1.5 pl-4 transition-colors duration-200 ${
+                      active
+                        ? "font-semibold text-[#0F0E0D]"
+                        : "text-[#6E665C] hover:text-[#0F0E0D]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="docs-toc-indicator"
+                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                        className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full bg-[#0F0E0D]"
+                      />
+                    )}
+                    {item.label}
+                  </a>
+                );
+              })}
             </nav>
           </aside>
 
@@ -163,6 +207,33 @@ export default function DocsPage() {
                   </div>
                 ))}
               </div>
+            </section>
+
+            {/* Architecture & Safety */}
+            <section id="architecture" className="scroll-mt-28">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.025em] text-[#0F0E0D] sm:text-3xl">
+                Architecture &amp; Data Safety
+              </h2>
+              <p className="mt-3">
+                The frontend connects to the backend strictly through{" "}
+                <code>frontend/src/lib/api.ts</code>. Zero API keys are ever bundled into the
+                browser:
+              </p>
+              <CodeBlock
+                label="Data flow"
+                code={`Browser (Next.js Replay Lab)
+  ├── Recorded mode (default): reads /results.json + /audio/*.wav (no keys)
+  └── Live mode (optional):    POST NEXT_PUBLIC_API_URL/api/run/{id}
+                               with session-only X-App-Token header
+                                  └── FastAPI (Vercel) or Cloudflare Worker
+                                        └── Bulbul v4 Pro · Saaras v4 · 105B · Prism
+                                              (SARVAM_API_KEY stays server-side)`}
+              />
+              <NoteBlock title="Zero exposure guarantee">
+                Never prefix <code>SARVAM_API_KEY</code> or <code>APP_TOKEN</code> with{" "}
+                <code>NEXT_PUBLIC_</code>. Only <code>NEXT_PUBLIC_API_URL</code> is safe in
+                frontend environment settings.
+              </NoteBlock>
             </section>
 
             {/* Quick Start */}

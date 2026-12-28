@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ArcScenarioList } from "@/components/ArcScenarioList";
 import { WaveformPlayer } from "@/components/WaveformPlayer";
+import {
+  checkBackendHealth,
+  getDefaultApiBase,
+  runLiveCase,
+  type HealthResponse,
+} from "@/lib/api";
 import type { DemoResultsPayload, DemoRun } from "@/types/demo";
 
 function Meter({ label, value, detail }: { label: string; value: number; detail: string }) {
@@ -36,6 +42,15 @@ export function ReplayLab() {
   const [voice, setVoice] = useState<string>("");
   const [scenarioIndex, setScenarioIndex] = useState<number>(0);
   const [playingKey, setPlayingKey] = useState<"customer" | "bot" | null>(null);
+
+  // Optional live backend connection (tokens stay strictly in session memory).
+  const [liveOpen, setLiveOpen] = useState(false);
+  const [apiBase, setApiBase] = useState(() => getDefaultApiBase());
+  const [appToken, setAppToken] = useState("");
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveResult, setLiveResult] = useState<DemoRun | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -138,32 +153,136 @@ export function ReplayLab() {
 
         {data && (
           <div className="space-y-6">
-            {/* Voice switcher */}
-            <div className="flex flex-wrap items-center gap-6 border-b border-[#0F0E0D]/12 pb-3">
-              <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
-                Voice
-              </span>
-              {data.voices.map((v) => {
-                const active = v.id === voice;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => {
-                      setPlayingKey(null);
-                      setVoice(v.id);
-                    }}
-                    className={`cursor-pointer border-b-2 pb-1 text-sm font-medium transition-all duration-200 ${
-                      active
-                        ? "border-[#0F0E0D] text-[#0F0E0D]"
-                        : "border-transparent text-[#6E665C] hover:text-[#0F0E0D]"
-                    }`}
-                  >
-                    {v.label}
-                  </button>
-                );
-              })}
+            {/* Voice switcher + optional Live Backend trigger */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0F0E0D]/12 pb-3">
+              <div className="flex flex-wrap items-center gap-6">
+                <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
+                  Voice
+                </span>
+                {data.voices.map((v) => {
+                  const active = v.id === voice;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setPlayingKey(null);
+                        setLiveResult(null);
+                        setVoice(v.id);
+                      }}
+                      className={`cursor-pointer border-b-2 pb-1 text-sm font-medium transition-all duration-200 ${
+                        active
+                          ? "border-[#0F0E0D] text-[#0F0E0D]"
+                          : "border-transparent text-[#6E665C] hover:text-[#0F0E0D]"
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLiveOpen((v) => !v)}
+                className="cursor-pointer border-b border-[#0F0E0D]/40 pb-0.5 text-xs font-semibold tracking-[0.16em] text-[#0F0E0D] uppercase transition hover:border-[#0F0E0D]"
+              >
+                {liveOpen ? "Close Live API" : "Connect Live Backend"}
+              </button>
             </div>
+
+            {/* Optional Live Backend Runner (zero secrets persisted) */}
+            <AnimatePresence>
+              {liveOpen && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="grid gap-3 border-b border-[#0F0E0D]/12 pb-5 sm:grid-cols-[1.4fr_1fr_auto_auto] sm:items-end">
+                    <label className="block text-xs text-[#6E665C]">
+                      Backend URL (Vercel / Cloudflare Worker)
+                      <input
+                        type="url"
+                        value={apiBase}
+                        onChange={(e) => setApiBase(e.target.value)}
+                        placeholder="https://your-api.vercel.app"
+                        className="mt-1 w-full rounded-xl border border-[#0F0E0D]/18 bg-[#FAF7F2] px-3 py-2 text-sm text-[#0F0E0D] focus:border-[#0F0E0D] focus:outline-none"
+                      />
+                    </label>
+                    <label className="block text-xs text-[#6E665C]">
+                      X-App-Token (session only)
+                      <input
+                        type="password"
+                        value={appToken}
+                        onChange={(e) => setAppToken(e.target.value)}
+                        placeholder="Paste token privately"
+                        autoComplete="off"
+                        className="mt-1 w-full rounded-xl border border-[#0F0E0D]/18 bg-[#FAF7F2] px-3 py-2 text-sm text-[#0F0E0D] focus:border-[#0F0E0D] focus:outline-none"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={liveLoading}
+                      onClick={async () => {
+                        setLiveError(null);
+                        setLiveLoading(true);
+                        try {
+                          const info = await checkBackendHealth(apiBase);
+                          setHealth(info);
+                        } catch (err) {
+                          setHealth(null);
+                          setLiveError(err instanceof Error ? err.message : "Health check failed.");
+                        } finally {
+                          setLiveLoading(false);
+                        }
+                      }}
+                      className="cursor-pointer rounded-full border border-[#0F0E0D]/25 px-4 py-2 text-xs font-semibold text-[#0F0E0D] transition hover:border-[#0F0E0D] disabled:opacity-50"
+                    >
+                      Check Health
+                    </button>
+                    <button
+                      type="button"
+                      disabled={liveLoading || !activeRun}
+                      onClick={async () => {
+                        if (!activeRun) return;
+                        setLiveError(null);
+                        setLiveLoading(true);
+                        try {
+                          const res = await runLiveCase(apiBase, appToken, activeRun.id, activeRun.buggy);
+                          setLiveResult(res);
+                        } catch (err) {
+                          setLiveError(err instanceof Error ? err.message : "Live run failed.");
+                        } finally {
+                          setLiveLoading(false);
+                        }
+                      }}
+                      className="cursor-pointer rounded-full bg-[#0F0E0D] px-5 py-2 text-xs font-semibold text-[#FAF7F2] transition hover:opacity-85 disabled:opacity-50"
+                    >
+                      {liveLoading ? "Running..." : `Run ${activeRun?.id ?? ""} Live`}
+                    </button>
+
+                    {(health || liveError || liveResult) && (
+                      <div className="text-xs sm:col-span-4">
+                        {health && !liveError && (
+                          <span className="mr-4 text-[#0F0E0D]">
+                            Connected ({health.runtime || "fastapi"}) · {health.tts_model} · {health.prism_model}
+                          </span>
+                        )}
+                        {liveError && <span className="text-[#991b1b]">{liveError}</span>}
+                        {liveResult && (
+                          <span className="block pt-1 font-medium text-[#0F0E0D]">
+                            Live result for {liveResult.id}: {liveResult.verdict} (score {liveResult.score}) — &ldquo;{liveResult.reply}&rdquo;
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Turning Arc Scenario List + Scrubbable Call Inspector */}
             <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-center">
