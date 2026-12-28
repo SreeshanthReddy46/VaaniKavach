@@ -37,8 +37,11 @@ def _with_retry(fn: Callable[[], T], retries: int = 2, delay_seconds: float = 1.
     raise last_error
 
 
-def run(case: dict[str, Any], buggy: bool = False) -> dict[str, Any]:
-    """Run one test case end to end: voice -> STT -> bot -> voice -> STT -> judge."""
+def run(case: dict[str, Any], buggy: bool = False, speaker: str | None = None) -> dict[str, Any]:
+    """Run one test case end to end: voice -> STT -> bot -> voice -> STT -> judge.
+
+    ``speaker`` overrides the customer Bulbul voice only (leaving the bot voice fixed).
+    """
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     case_id = str(case["id"])
     lang = str(case["lang"])
@@ -48,11 +51,12 @@ def run(case: dict[str, Any], buggy: bool = False) -> dict[str, Any]:
     expected_action = str(case.get("action", "none"))
 
     suffix = "-buggy" if buggy else ""
-    customer_audio = AUDIO_DIR / f"{case_id}{suffix}-customer.wav"
-    bot_audio = AUDIO_DIR / f"{case_id}{suffix}-bot.wav"
+    speaker_tag = f"-{speaker}" if speaker else ""
+    customer_audio = AUDIO_DIR / f"{case_id}{suffix}{speaker_tag}-customer.wav"
+    bot_audio = AUDIO_DIR / f"{case_id}{suffix}{speaker_tag}-bot.wav"
 
-    # 1. Customer turn: Bulbul speaks -> Saaras transcribes
-    _with_retry(lambda: speak(customer_text, customer_audio, lang=lang))
+    # 1. Customer turn: Bulbul speaks (optional voice override) -> Saaras transcribes
+    _with_retry(lambda: speak(customer_text, customer_audio, lang=lang, speaker=speaker))
     heard = _with_retry(lambda: transcribe(customer_audio))
 
     # 2. Bot turn: 105B finds intent -> deterministic policy code replies
