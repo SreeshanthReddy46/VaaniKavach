@@ -89,9 +89,14 @@ export function Navbar() {
           <a href="#top" className="group flex shrink-0 items-center gap-3">
             <BotEyes
               size="sm"
+              inverted={!scrolled}
               className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"
             />
-            <span className="font-[family-name:var(--font-display)] text-base font-bold tracking-[-0.03em] text-[#0F0E0D] sm:text-lg">
+            <span
+              className={`font-[family-name:var(--font-display)] text-base font-bold tracking-[-0.03em] transition-colors duration-300 sm:text-lg ${
+                scrolled ? "text-[#0F0E0D]" : "text-[#FAF7F2]"
+              }`}
+            >
               VaaniKavach
             </span>
           </a>
@@ -105,7 +110,13 @@ export function Navbar() {
                   href={link.href}
                   onClick={() => setActiveId(link.id)}
                   className={`group relative px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive ? "text-[#0F0E0D]" : "text-[#6E665C] hover:text-[#0F0E0D]"
+                    scrolled
+                      ? isActive
+                        ? "text-[#0F0E0D]"
+                        : "text-[#6E665C] hover:text-[#0F0E0D]"
+                      : isActive
+                        ? "text-[#FAF7F2]"
+                        : "text-[#FAF7F2]/65 hover:text-[#FAF7F2]"
                   }`}
                 >
                   <RollingLabel text={link.label} />
@@ -113,7 +124,9 @@ export function Navbar() {
                     <motion.span
                       layoutId="nav-active-underline"
                       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="absolute right-3.5 bottom-0.5 left-3.5 h-[2px] bg-[#0F0E0D]"
+                      className={`absolute right-3.5 bottom-0.5 left-3.5 h-[2px] ${
+                        scrolled ? "bg-[#0F0E0D]" : "bg-[#FAF7F2]"
+                      }`}
                     />
                   )}
                 </a>
@@ -126,7 +139,11 @@ export function Navbar() {
               href="#replay"
               whileHover={{ scale: 1.05, y: -1 }}
               whileTap={{ scale: 0.96 }}
-              className="hidden border-b border-[#0F0E0D] pb-0.5 text-sm font-semibold text-[#0F0E0D] transition-opacity hover:opacity-70 md:inline-block"
+              className={`hidden border-b pb-0.5 text-sm font-semibold transition-all hover:opacity-70 md:inline-block ${
+                scrolled
+                  ? "border-[#0F0E0D] text-[#0F0E0D]"
+                  : "border-[#FAF7F2] text-[#FAF7F2]"
+              }`}
             >
               Listen
             </motion.a>
@@ -134,7 +151,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#0F0E0D]/15 text-[#0F0E0D] transition hover:bg-[#0F0E0D] hover:text-[#FAF7F2] md:hidden"
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition md:hidden ${
+                scrolled
+                  ? "border-[#0F0E0D]/15 text-[#0F0E0D] hover:bg-[#0F0E0D] hover:text-[#FAF7F2]"
+                  : "border-[#FAF7F2]/30 text-[#FAF7F2] hover:bg-[#FAF7F2] hover:text-[#0F0E0D]"
+              }`}
               aria-label="Toggle menu"
             >
               <AnimatePresence mode="wait" initial={false}>

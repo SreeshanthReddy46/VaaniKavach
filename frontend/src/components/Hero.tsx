@@ -5,119 +5,122 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 
 export function Hero() {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const trackRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
+    target: trackRef,
+    offset: ["start start", "end end"],
   });
 
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
+  // Starts full-bleed (100% viewport, sharp corners) and smoothly contracts
+  // on scroll into the signature curved obsidian card on cream canvas.
+  const scale = useTransform(scrollYProgress, [0, 0.85], [1, 0.91]);
+  const borderRadius = useTransform(scrollYProgress, [0, 0.85], [0, 44]);
+  const y = useTransform(scrollYProgress, [0, 0.85], [0, 12]);
+  const innerOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.96]);
 
   return (
     <section
       id="top"
-      ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-4 pt-28 pb-10 sm:px-6 sm:pt-32"
+      ref={trackRef}
+      className="relative h-[145vh] w-full bg-[#FAF7F2]"
     >
-      <motion.div
-        style={{ y: cardY, scale: cardScale }}
-        initial={{ opacity: 0, y: 36 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-[2rem] bg-[#0F0E0D] px-7 py-14 text-[#FAF7F2] shadow-[0_30px_90px_rgba(15,14,13,0.18)] sm:rounded-[2.75rem] sm:px-14 sm:py-20"
-      >
-        {/* Subtle curved highlight ring */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full border border-[#FAF7F2]/10"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-48 -left-24 h-[28rem] w-[28rem] rounded-full border border-[#FAF7F2]/8"
-        />
+      <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+        <motion.div
+          style={{ scale, borderRadius, y, opacity: innerOpacity }}
+          className="relative flex h-full w-full items-center overflow-hidden bg-[#0F0E0D] text-[#FAF7F2] shadow-[0_30px_90px_rgba(15,14,13,0.18)] will-change-transform"
+        >
+          {/* Subtle architectural rings */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-40 -right-40 h-[28rem] w-[28rem] rounded-full border border-[#FAF7F2]/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-52 -left-24 h-[32rem] w-[32rem] rounded-full border border-[#FAF7F2]/8"
+          />
 
-        <div className="relative z-10 grid gap-12 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
-          <div>
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12, duration: 0.6 }}
-              className="mb-6 text-xs tracking-[0.28em] text-[#FAF7F2]/55 uppercase"
-            >
-              Voice Bot Quality Assurance
-            </motion.p>
+          <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-12 px-7 pt-20 sm:px-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+            <div>
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12, duration: 0.6 }}
+                className="mb-6 text-xs tracking-[0.28em] text-[#FAF7F2]/55 uppercase"
+              >
+                Voice Bot Quality Assurance
+              </motion.p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              className="font-[family-name:var(--font-display)] text-4xl leading-[1.03] font-bold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
-            >
-              A mock exam
-              <br />
-              for voice bots.
-            </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                className="font-[family-name:var(--font-display)] text-4xl leading-[1.03] font-bold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
+              >
+                A mock exam
+                <br />
+                for voice bots.
+              </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.34, duration: 0.65 }}
-              className="mt-7 max-w-xl text-base leading-relaxed text-[#FAF7F2]/72 sm:text-lg"
-            >
-              Before a bot speaks to real customers, AI-generated calls test it in
-              English and Telugu-English mix. Every spoken reply is transcribed,
-              checked against policy, and graded with audio proof.
-            </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.34, duration: 0.65 }}
+                className="mt-7 max-w-xl text-base leading-relaxed text-[#FAF7F2]/72 sm:text-lg"
+              >
+                Before a bot speaks to real customers, AI-generated calls test it in
+                English and Telugu-English mix. Every spoken reply is transcribed,
+                checked against policy, and graded with audio proof.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.46, duration: 0.6 }}
+                className="mt-10 flex flex-wrap items-center gap-4"
+              >
+                <a
+                  href="#replay"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#FAF7F2] px-7 py-3.5 text-sm font-semibold text-[#0F0E0D] transition-transform duration-200 hover:scale-[1.03]"
+                >
+                  Open Replay Lab
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </a>
+                <a
+                  href="#about"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FAF7F2]/25 px-7 py-3.5 text-sm font-medium text-[#FAF7F2] transition-colors duration-200 hover:border-[#FAF7F2]/60"
+                >
+                  How it works
+                  <ArrowDownRight className="h-4 w-4" />
+                </a>
+              </motion.div>
+            </div>
 
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.46, duration: 0.6 }}
-              className="mt-10 flex flex-wrap items-center gap-4"
+              transition={{ delay: 0.5, duration: 0.7 }}
+              className="grid grid-cols-2 gap-4 border-t border-[#FAF7F2]/12 pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
             >
-              <a
-                href="#replay"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#FAF7F2] px-7 py-3.5 text-sm font-semibold text-[#0F0E0D] transition-transform duration-200 hover:scale-[1.03]"
-              >
-                Open Replay Lab
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </a>
-              <a
-                href="#about"
-                className="inline-flex items-center gap-2 rounded-full border border-[#FAF7F2]/25 px-7 py-3.5 text-sm font-medium text-[#FAF7F2] transition-colors duration-200 hover:border-[#FAF7F2]/60"
-              >
-                How it works
-                <ArrowDownRight className="h-4 w-4" />
-              </a>
+              <div>
+                <div className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
+                  15
+                </div>
+                <p className="mt-1 text-sm text-[#FAF7F2]/60">
+                  Real recorded runs across 3 Bulbul v4 Pro voices
+                </p>
+              </div>
+              <div className="lg:pt-6">
+                <div className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
+                  3 / 3
+                </div>
+                <p className="mt-1 text-sm text-[#FAF7F2]/60">
+                  Planted refund bugs caught instantly
+                </p>
+              </div>
             </motion.div>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.7 }}
-            className="grid grid-cols-2 gap-4 border-t border-[#FAF7F2]/12 pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
-          >
-            <div>
-              <div className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-                15
-              </div>
-              <p className="mt-1 text-sm text-[#FAF7F2]/60">
-                Real recorded runs across 3 Bulbul v4 Pro voices
-              </p>
-            </div>
-            <div className="lg:pt-6">
-              <div className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-                3 / 3
-              </div>
-              <p className="mt-1 text-sm text-[#FAF7F2]/60">
-                Planted refund bugs caught instantly
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }
