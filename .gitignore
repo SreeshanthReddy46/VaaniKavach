@@ -11,6 +11,7 @@ __pycache__/
 
 # Audio & local runtime data
 *.wav
+!frontend/audio/*.wav
 *.mp3
 *.db
 *.sqlite3
