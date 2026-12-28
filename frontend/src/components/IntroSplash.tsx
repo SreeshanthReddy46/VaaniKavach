@@ -9,36 +9,27 @@ interface IntroSplashProps {
 }
 
 const WORDMARK = "VaaniKavach".split("");
+const SMOOTH_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function IntroSplash({ onComplete }: IntroSplashProps) {
-  // Phase timeline:
-  // "enter" -> bot glides in from the left side to the exact center
-  // "blink" -> bot pauses in center and blinks twice realistically
-  // "morph" -> bot transforms into the VaaniKavach wordmark
-  // "done"  -> splash lifts cleanly away
-  const [phase, setPhase] = useState<"enter" | "blink" | "morph" | "done">("enter");
-  const [blinkPulse, setBlinkPulse] = useState(false);
+  const [phase, setPhase] = useState<"enter" | "blink" | "reveal" | "done">("enter");
+  const [blinkNow, setBlinkNow] = useState(false);
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setPhase("blink"), 950);
-    const b1On = window.setTimeout(() => setBlinkPulse(true), 1150);
-    const b1Off = window.setTimeout(() => setBlinkPulse(false), 1320);
-    const b2On = window.setTimeout(() => setBlinkPulse(true), 1620);
-    const b2Off = window.setTimeout(() => setBlinkPulse(false), 1790);
-    const t2 = window.setTimeout(() => setPhase("morph"), 2050);
-    const t3 = window.setTimeout(() => setPhase("done"), 3450);
-    const t4 = window.setTimeout(() => onComplete(), 4000);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(b1On);
-      window.clearTimeout(b1Off);
-      window.clearTimeout(b2On);
-      window.clearTimeout(b2Off);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-      window.clearTimeout(t4);
-    };
+    const timers = [
+      window.setTimeout(() => setPhase("blink"), 1020),
+      window.setTimeout(() => setBlinkNow(true), 1160),
+      window.setTimeout(() => setBlinkNow(false), 1310),
+      window.setTimeout(() => setBlinkNow(true), 1560),
+      window.setTimeout(() => setBlinkNow(false), 1710),
+      window.setTimeout(() => setPhase("reveal"), 1880),
+      window.setTimeout(() => setPhase("done"), 3280),
+      window.setTimeout(() => onComplete(), 3850),
+    ];
+    return () => timers.forEach((id) => window.clearTimeout(id));
   }, [onComplete]);
+
+  const isRevealed = phase === "reveal";
 
   return (
     <AnimatePresence>
@@ -46,73 +37,75 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
         <motion.div
           key="intro-splash"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -28 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, y: -24 }}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#FAF7F2] px-6 select-none"
         >
-          <div className="relative flex min-h-20 items-center justify-center">
-            {/* Bot enters from the far left, blinks in the center, then morphs into the word */}
-            <AnimatePresence mode="wait">
-              {phase !== "morph" ? (
-                <motion.div
-                  key="bot-entering"
-                  initial={{ x: "-52vw", opacity: 0, rotate: -6 }}
-                  animate={{ x: 0, opacity: 1, rotate: 0 }}
-                  exit={{ scale: 0.55, opacity: 0, filter: "blur(6px)" }}
-                  transition={{
-                    x: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.45 },
-                    rotate: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-                    scale: { duration: 0.32, ease: "easeIn" },
-                  }}
-                >
-                  <BotEyes
-                    size="lg"
-                    blinkNow={blinkPulse}
-                    className="shadow-[0_22px_55px_rgba(15,14,13,0.22)]"
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="wordmark-morphed"
-                  initial={{ scale: 0.88, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center gap-3.5"
-                >
-                  <motion.div
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          {/* Single continuous GPU-composited row — zero unmount/pop */}
+          <motion.div
+            initial={{ x: "-58vw", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{
+              x: { duration: 1.0, ease: SMOOTH_EASE },
+              opacity: { duration: 0.35, ease: "easeOut" },
+            }}
+            className="flex items-center justify-center will-change-transform"
+          >
+            <motion.div
+              initial={{ scale: 1.12, rotate: -4 }}
+              animate={{
+                scale: isRevealed ? 0.66 : 1,
+                rotate: 0,
+              }}
+              transition={{ duration: 0.72, ease: SMOOTH_EASE }}
+              className="shrink-0 will-change-transform"
+            >
+              <BotEyes
+                size="lg"
+                blinkNow={blinkNow}
+                className="shadow-[0_20px_52px_rgba(15,14,13,0.18)]"
+              />
+            </motion.div>
+
+            {/* Wordmark opens smoothly beside the exact same bot box */}
+            <motion.div
+              initial={false}
+              animate={{
+                width: isRevealed ? "auto" : 0,
+                opacity: isRevealed ? 1 : 0,
+                marginLeft: isRevealed ? 8 : 0,
+              }}
+              transition={{ duration: 0.72, ease: SMOOTH_EASE }}
+              className="overflow-hidden whitespace-nowrap"
+            >
+              <div className="flex pr-1 font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.04em] text-[#0F0E0D] sm:text-6xl">
+                {WORDMARK.map((char, index) => (
+                  <motion.span
+                    key={`${char}-${index}`}
+                    initial={false}
+                    animate={{
+                      opacity: isRevealed ? 1 : 0,
+                      y: isRevealed ? 0 : 14,
+                    }}
+                    transition={{
+                      delay: isRevealed ? 0.08 + index * 0.032 : 0,
+                      duration: 0.44,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="inline-block will-change-transform"
                   >
-                    <BotEyes size="sm" />
-                  </motion.div>
-                  <div className="flex font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.04em] text-[#0F0E0D] sm:text-6xl">
-                    {WORDMARK.map((char, index) => (
-                      <motion.span
-                        key={`${char}-${index}`}
-                        initial={{ opacity: 0, y: 18, filter: "blur(4px)" }}
-                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                        transition={{
-                          delay: index * 0.038,
-                          duration: 0.38,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                      >
-                        {char}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                    {char}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
 
           <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: phase === "morph" ? 1 : 0 }}
-            transition={{ duration: 0.4, delay: 0.25 }}
-            className="mt-6 text-xs tracking-[0.26em] text-[#6E665C] uppercase"
+            initial={false}
+            animate={{ opacity: isRevealed ? 1 : 0, y: isRevealed ? 0 : 8 }}
+            transition={{ duration: 0.45, delay: isRevealed ? 0.3 : 0, ease: SMOOTH_EASE }}
+            className="mt-5 text-xs tracking-[0.26em] text-[#6E665C] uppercase"
           >
             Mock exam for voice bots
           </motion.p>
