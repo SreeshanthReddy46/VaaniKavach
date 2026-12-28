@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
+import { ArcScenarioList } from "@/components/ArcScenarioList";
 import type { DemoResultsPayload, DemoRun } from "@/types/demo";
 
 function Waveform({ playing, dark = false }: { playing: boolean; dark?: boolean }) {
@@ -185,47 +186,18 @@ export function ReplayLab() {
             })}
           </div>
 
-          {/* Scenario selector + Inspector */}
-          <div className="grid gap-6 lg:grid-cols-[0.34fr_0.66fr]">
-            <div className="flex flex-col gap-2.5">
-              {data.scenarios.map((sc) => {
-                const run = data.runs.find(
-                  (r) => r.voice === voice && r.scenario_index === sc.index
-                );
-                const selected = sc.index === scenarioIndex;
-                return (
-                  <button
-                    key={sc.id + sc.index}
-                    type="button"
-                    onClick={() => {
-                      stopAudio();
-                      setScenarioIndex(sc.index);
-                    }}
-                    className={`flex cursor-pointer items-center justify-between rounded-[1.4rem] border px-5 py-4 text-left transition-all duration-200 ${
-                      selected
-                        ? "border-[#0F0E0D] bg-[#0F0E0D] text-[#FAF7F2]"
-                        : "border-[#0F0E0D]/12 bg-[#FAF7F2] text-[#0F0E0D] hover:border-[#0F0E0D]/45"
-                    }`}
-                  >
-                    <div>
-                      <div className="font-[family-name:var(--font-display)] text-base font-semibold">
-                        {sc.title}
-                      </div>
-                      <div
-                        className={`mt-0.5 text-xs ${
-                          selected ? "text-[#FAF7F2]/60" : "text-[#6E665C]"
-                        }`}
-                      >
-                        {sc.id}
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold tracking-[0.16em] uppercase">
-                      {run?.verdict ?? "—"}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Turning Arc Scenario List + Call Inspector */}
+          <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-center">
+            <ArcScenarioList
+              scenarios={data.scenarios}
+              runs={data.runs}
+              selectedVoice={voice}
+              selectedIndex={scenarioIndex}
+              onSelect={(idx) => {
+                stopAudio();
+                setScenarioIndex(idx);
+              }}
+            />
 
             <AnimatePresence mode="wait">
               {activeRun && (
