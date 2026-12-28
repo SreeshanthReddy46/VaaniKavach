@@ -215,7 +215,7 @@ export function Footer() {
         </div>
 
         {/* Bottom quiet copyright & project note */}
-        <div className="mt-16 max-w-md space-y-2.5 text-xs leading-relaxed text-[#6E665C]">
+        <div className="mt-8 max-w-md space-y-2.5 text-xs leading-relaxed text-[#6E665C]">
           <p>© 2026 VaaniKavach</p>
           <p>
             <strong className="font-semibold text-[#0F0E0D]">VaaniKavach</strong> is a mock exam
@@ -225,10 +225,10 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Monumental edge-to-edge project wordmark */}
-      <div className="w-full overflow-hidden px-3 pb-3 select-none sm:px-6 sm:pb-5" aria-hidden="true">
+      {/* Monumental edge-to-edge project wordmark with subtle animated monochrome fill */}
+      <div className="-mt-4 w-full overflow-hidden px-3 pb-10 select-none sm:-mt-8 sm:px-6 sm:pb-12" aria-hidden="true">
         <motion.div
-          initial={{ y: 40, opacity: 0.15 }}
+          initial={{ y: 26, opacity: 0.25 }}
           whileInView={{ y: 0, opacity: 1 }}
           viewport={{ once: false, amount: 0.15 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
@@ -236,17 +236,60 @@ export function Footer() {
         >
           <svg
             viewBox="0 0 1200 175"
-            className="block h-auto w-full text-[#0F0E0D]"
+            className="block h-auto w-full"
             role="img"
             aria-label="VaaniKavach"
           >
+            <defs>
+              <linearGradient
+                id="vaani-text-play"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#0F0E0D">
+                  <animate
+                    attributeName="stop-color"
+                    values="#0F0E0D;#5A5248;#0F0E0D;#2F2B27;#0F0E0D"
+                    dur="7s"
+                    repeatCount="indefinite"
+                  />
+                </stop>
+                <stop offset="35%" stopColor="#3A3530">
+                  <animate
+                    attributeName="stop-color"
+                    values="#3A3530;#0F0E0D;#B8AD9B;#0F0E0D;#3A3530"
+                    dur="7s"
+                    repeatCount="indefinite"
+                  />
+                </stop>
+                <stop offset="70%" stopColor="#0F0E0D">
+                  <animate
+                    attributeName="stop-color"
+                    values="#0F0E0D;#9C907E;#0F0E0D;#4A433B;#0F0E0D"
+                    dur="7s"
+                    repeatCount="indefinite"
+                  />
+                </stop>
+                <stop offset="100%" stopColor="#2A2622">
+                  <animate
+                    attributeName="stop-color"
+                    values="#2A2622;#0F0E0D;#6E665C;#0F0E0D;#2A2622"
+                    dur="7s"
+                    repeatCount="indefinite"
+                  />
+                </stop>
+              </linearGradient>
+            </defs>
             <text
               x="600"
               y="148"
               textAnchor="middle"
               textLength="1184"
               lengthAdjust="spacingAndGlyphs"
-              fill="currentColor"
+              fill="url(#vaani-text-play)"
               style={{
                 fontFamily: "var(--font-display), sans-serif",
                 fontWeight: 800,
