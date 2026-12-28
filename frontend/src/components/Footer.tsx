@@ -224,6 +224,41 @@ export function Footer() {
           </p>
         </div>
       </div>
+
+      {/* Monumental edge-to-edge project wordmark */}
+      <div className="w-full overflow-hidden px-3 pb-3 select-none sm:px-6 sm:pb-5" aria-hidden="true">
+        <motion.div
+          initial={{ y: 40, opacity: 0.15 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: false, amount: 0.15 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full"
+        >
+          <svg
+            viewBox="0 0 1200 175"
+            className="block h-auto w-full text-[#0F0E0D]"
+            role="img"
+            aria-label="VaaniKavach"
+          >
+            <text
+              x="600"
+              y="148"
+              textAnchor="middle"
+              textLength="1184"
+              lengthAdjust="spacingAndGlyphs"
+              fill="currentColor"
+              style={{
+                fontFamily: "var(--font-display), sans-serif",
+                fontWeight: 800,
+                fontSize: "162px",
+                letterSpacing: "-0.04em",
+              }}
+            >
+              VAANIKAVACH
+            </text>
+          </svg>
+        </motion.div>
+      </div>
     </footer>
   );
 }
