@@ -78,7 +78,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
               transition={{ duration: 0.72, ease: SMOOTH_EASE }}
               className="overflow-hidden whitespace-nowrap"
             >
-              <div className="flex pr-1 font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.04em] text-[#0F0E0D] sm:text-6xl">
+              <div className="flex pr-1 font-[family-name:var(--font-display)] text-[clamp(1.65rem,7vw,3.75rem)] font-bold tracking-[-0.04em] text-[#0F0E0D]">
                 {WORDMARK.map((char, index) => (
                   <motion.span
                     key={`${char}-${index}`}

@@ -136,7 +136,7 @@ export default function DocsPage() {
           <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">
             Documentation
           </p>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-6xl">
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2rem,6.5vw,3.75rem)] leading-[1.05] font-bold tracking-[-0.04em]">
             How to use VaaniKavach.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3A3530] sm:text-lg">
@@ -144,6 +144,30 @@ export default function DocsPage() {
             understand verdicts and thresholds, and deploy safely with zero exposed keys.
           </p>
         </motion.div>
+
+        {/* Mobile / tablet horizontal quick-jump TOC */}
+        <nav
+          aria-label="On this page (mobile)"
+          className="mb-8 flex gap-4 overflow-x-auto border-b border-[#0F0E0D]/10 pb-3 text-xs lg:hidden"
+        >
+          {TOC.map((item) => {
+            const active = activeId === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => setActiveId(item.id)}
+                className={`shrink-0 whitespace-nowrap border-b-2 pb-1 transition-colors ${
+                  active
+                    ? "border-[#0F0E0D] font-semibold text-[#0F0E0D]"
+                    : "border-transparent text-[#6E665C]"
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
 
         <div className="grid gap-12 lg:grid-cols-[200px_1fr]">
           {/* Sticky TOC with scroll-synced active highlight */}

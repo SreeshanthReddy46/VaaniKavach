@@ -165,10 +165,10 @@ export function Footer() {
           {/* Monochrome bot crew stage (cream, warm sand, taupe, charcoal, obsidian) */}
           <div
             ref={stageRef}
-            className="relative mx-auto h-[290px] w-full max-w-[600px] sm:h-[340px] lg:mx-0 lg:ml-auto"
+            className="relative mx-auto h-[230px] w-full max-w-[340px] overflow-hidden sm:h-[320px] sm:max-w-[540px] lg:mx-0 lg:ml-auto lg:h-[340px] lg:max-w-[600px] lg:overflow-visible"
           >
             <Mascot
-              className="absolute top-[12%] left-[4%] h-28 w-24 sm:h-36 sm:w-28"
+              className="absolute top-[16%] left-[2%] h-20 w-18 sm:top-[12%] sm:left-[4%] sm:h-36 sm:w-28"
               bodyFill="#E3DAC9"
               eyeFill="#FAF7F2"
               pupilFill="#0F0E0D"
@@ -177,7 +177,7 @@ export function Footer() {
               pupil={pupil}
             />
             <Mascot
-              className="absolute top-[28%] left-[26%] h-28 w-24 sm:h-36 sm:w-28"
+              className="absolute top-[30%] left-[23%] h-20 w-18 sm:top-[28%] sm:left-[26%] sm:h-36 sm:w-28"
               bodyFill="#0F0E0D"
               eyeFill="#FAF7F2"
               pupilFill="#0F0E0D"
@@ -186,7 +186,7 @@ export function Footer() {
               pupil={pupil}
             />
             <Mascot
-              className="absolute top-[4%] right-[24%] h-24 w-20 sm:h-32 sm:w-26"
+              className="absolute top-[6%] right-[24%] h-18 w-16 sm:top-[4%] sm:right-[24%] sm:h-32 sm:w-26"
               bodyFill="#CFC4B0"
               eyeFill="#FAF7F2"
               pupilFill="#0F0E0D"
@@ -195,7 +195,7 @@ export function Footer() {
               pupil={pupil}
             />
             <Mascot
-              className="absolute top-[18%] right-[6%] h-28 w-24 sm:h-34 sm:w-28"
+              className="absolute top-[20%] right-[3%] h-20 w-18 sm:top-[18%] sm:right-[6%] sm:h-34 sm:w-28"
               bodyFill="#46403A"
               eyeFill="#FAF7F2"
               pupilFill="#0F0E0D"
@@ -204,7 +204,7 @@ export function Footer() {
               pupil={pupil}
             />
             <Mascot
-              className="absolute right-[14%] bottom-[0%] h-32 w-26 sm:h-40 sm:w-32"
+              className="absolute right-[12%] bottom-[2%] h-24 w-20 sm:right-[14%] sm:bottom-[0%] sm:h-40 sm:w-32"
               bodyFill="#1D1B18"
               eyeFill="#FAF7F2"
               pupilFill="#0F0E0D"

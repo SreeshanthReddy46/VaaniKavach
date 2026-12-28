@@ -62,7 +62,7 @@ export function BlurHighlight({ label, segments, className = "" }: BlurHighlight
           {label}
         </p>
       )}
-      <p className="font-[family-name:var(--font-display)] text-2xl leading-[1.48] font-medium tracking-[-0.02em] text-[#0F0E0D]/85 sm:text-4xl sm:leading-[1.42]">
+      <p className="font-[family-name:var(--font-display)] text-[clamp(1.2rem,3.6vw,2.25rem)] leading-[1.55] font-medium tracking-[-0.02em] text-[#0F0E0D]/85 break-words sm:leading-[1.42]">
         {segments.map((segment, index) => {
           if (!segment.highlight) {
             return <span key={index}>{segment.text}</span>;

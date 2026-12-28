@@ -118,7 +118,7 @@ export function ReplayLab() {
             <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">
               Replay Lab · Scroll to step through calls
             </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.03em] text-[#0F0E0D] sm:text-5xl">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-[clamp(1.75rem,5.5vw,3rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#0F0E0D]">
               Hear every call. Scrub every wave.
             </h2>
           </div>
@@ -201,7 +201,7 @@ export function ReplayLab() {
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="grid gap-3 border-b border-[#0F0E0D]/12 pb-5 sm:grid-cols-[1.4fr_1fr_auto_auto] sm:items-end">
+                  <div className="grid gap-3 border-b border-[#0F0E0D]/12 pb-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto_auto] lg:items-end">
                     <label className="block text-xs text-[#6E665C]">
                       Backend URL (Vercel / Cloudflare Worker)
                       <input
@@ -302,7 +302,7 @@ export function ReplayLab() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    className="rounded-[2rem] border border-[#0F0E0D]/12 bg-[#F0E9DC]/70 p-6 sm:p-8"
+                    className="rounded-[1.5rem] border border-[#0F0E0D]/12 bg-[#F0E9DC]/70 p-4 sm:rounded-[2rem] sm:p-8"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#0F0E0D]/12 pb-5">
                       <div>

@@ -140,7 +140,7 @@ export function WaveformPlayer({
       />
 
       <div
-        className={`mb-3 flex items-center justify-between text-xs ${
+        className={`mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs ${
           dark ? "text-[#FAF7F2]/60" : "text-[#6E665C]"
         }`}
       >

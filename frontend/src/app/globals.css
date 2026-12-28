@@ -13,11 +13,15 @@ html {
   scroll-behavior: smooth;
   background: var(--cream);
   color: var(--ink);
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--cream);
   color: var(--ink);
+  max-width: 100%;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
