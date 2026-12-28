@@ -18,6 +18,21 @@ export function Hero() {
   const y = useTransform(scrollYProgress, [0, 0.85], [0, 12]);
   const innerOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.96]);
 
+  // Background geometric circles/arcs glide inward quickly (0 -> 0.48)
+  // to assemble into a crisp woven Sarvam-inspired circular emblem.
+  const ring1X = useTransform(scrollYProgress, [0, 0.48], [-150, 0]);
+  const ring1Y = useTransform(scrollYProgress, [0, 0.48], [-120, 0]);
+  const ring2X = useTransform(scrollYProgress, [0, 0.48], [160, 0]);
+  const ring2Y = useTransform(scrollYProgress, [0, 0.48], [130, 0]);
+  const ring3X = useTransform(scrollYProgress, [0, 0.48], [-130, 0]);
+  const ring3Y = useTransform(scrollYProgress, [0, 0.48], [140, 0]);
+  const ring4X = useTransform(scrollYProgress, [0, 0.48], [140, 0]);
+  const ring4Y = useTransform(scrollYProgress, [0, 0.48], [-115, 0]);
+  const emblemRotate = useTransform(scrollYProgress, [0, 0.5], [-40, 0]);
+  const emblemScale = useTransform(scrollYProgress, [0, 0.48], [1.28, 1]);
+  const emblemOpacity = useTransform(scrollYProgress, [0, 0.42], [0.16, 0.42]);
+  const coreScale = useTransform(scrollYProgress, [0.22, 0.48], [0, 1]);
+
   return (
     <section
       id="top"
@@ -29,15 +44,37 @@ export function Hero() {
           style={{ scale, borderRadius, y, opacity: innerOpacity }}
           className="relative flex h-full w-full items-center overflow-hidden bg-[#0F0E0D] text-[#FAF7F2] shadow-[0_30px_90px_rgba(15,14,13,0.18)] will-change-transform"
         >
-          {/* Subtle architectural rings */}
-          <div
+          {/* Animated background rings assembling into a circular geometric mark */}
+          <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 -right-40 h-[28rem] w-[28rem] rounded-full border border-[#FAF7F2]/10"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-52 -left-24 h-[32rem] w-[32rem] rounded-full border border-[#FAF7F2]/8"
-          />
+            style={{ rotate: emblemRotate, scale: emblemScale, opacity: emblemOpacity }}
+            className="pointer-events-none absolute top-1/2 right-[-6%] h-[28rem] w-[28rem] -translate-y-1/2 sm:right-[2%] lg:h-[34rem] lg:w-[34rem]"
+          >
+            <motion.span
+              style={{ x: ring1X, y: ring1Y }}
+              className="absolute inset-0 m-auto h-[58%] w-[58%] -translate-y-[18%] rounded-full border border-[#FAF7F2]"
+            />
+            <motion.span
+              style={{ x: ring2X, y: ring2Y }}
+              className="absolute inset-0 m-auto h-[58%] w-[58%] translate-y-[18%] rounded-full border border-[#FAF7F2]"
+            />
+            <motion.span
+              style={{ x: ring3X, y: ring3Y }}
+              className="absolute inset-0 m-auto h-[58%] w-[58%] -translate-x-[18%] rounded-full border border-[#FAF7F2]"
+            />
+            <motion.span
+              style={{ x: ring4X, y: ring4Y }}
+              className="absolute inset-0 m-auto h-[58%] w-[58%] translate-x-[18%] rounded-full border border-[#FAF7F2]"
+            />
+            <motion.span
+              style={{ scale: coreScale }}
+              className="absolute inset-0 m-auto h-[22%] w-[22%] rounded-full border border-[#FAF7F2] bg-[#FAF7F2]/12"
+            />
+            <motion.span
+              style={{ scale: coreScale }}
+              className="absolute inset-0 m-auto h-[8%] w-[8%] rounded-full bg-[#FAF7F2]"
+            />
+          </motion.div>
 
           <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-12 px-7 pt-20 sm:px-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
