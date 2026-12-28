@@ -18,7 +18,7 @@ export function BlurHighlight({ label, segments, className = "" }: BlurHighlight
     <motion.div
       initial={{ opacity: 0, filter: "blur(10px)", y: 20 }}
       whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-      viewport={{ once: true, amount: 0.35 }}
+      viewport={{ once: false, amount: 0.28 }}
       transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
@@ -38,7 +38,7 @@ export function BlurHighlight({ label, segments, className = "" }: BlurHighlight
                 aria-hidden="true"
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
+                viewport={{ once: false, amount: 0.35 }}
                 transition={{
                   duration: 0.72,
                   delay: 0.28 + index * 0.08,
@@ -50,7 +50,7 @@ export function BlurHighlight({ label, segments, className = "" }: BlurHighlight
               <motion.span
                 initial={{ color: "#0F0E0D" }}
                 whileInView={{ color: "#FAF7F2" }}
-                viewport={{ once: true, amount: 0.5 }}
+                viewport={{ once: false, amount: 0.35 }}
                 transition={{
                   duration: 0.45,
                   delay: 0.38 + index * 0.08,

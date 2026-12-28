@@ -10,7 +10,7 @@ export function Footer() {
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: false, amount: 0.15 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="rounded-[2.25rem] bg-[#0F0E0D] px-8 py-12 text-[#FAF7F2] sm:px-14 sm:py-16"
       >

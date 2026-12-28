@@ -43,7 +43,7 @@ export function TileReveal() {
           key={tile.id}
           initial={{ x: tile.startX, y: tile.startY, rotate: tile.startRotate, opacity: 0, scale: 0.8 }}
           whileInView={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.75, delay: tile.delay, ease: [0.22, 1, 0.36, 1] }}
           className={`pointer-events-none absolute ${tile.posClass} flex items-center gap-2.5 rounded-2xl border px-4 py-3 shadow-[0_14px_38px_rgba(15,14,13,0.12)] sm:px-5 sm:py-3.5 ${
             tile.dark
@@ -63,7 +63,7 @@ export function TileReveal() {
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.5 }}
           className="mb-4 text-xs tracking-[0.26em] text-[#6E665C] uppercase"
         >
@@ -72,7 +72,7 @@ export function TileReveal() {
         <motion.h2
           initial={{ opacity: 0, y: 22, scale: 0.96 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="font-[family-name:var(--font-display)] text-3xl leading-[1.06] font-bold tracking-[-0.035em] text-[#0F0E0D] sm:text-5xl lg:text-[54px]"
         >
@@ -83,7 +83,7 @@ export function TileReveal() {
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-[#3A3530] sm:text-base"
         >
