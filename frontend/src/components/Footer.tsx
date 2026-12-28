@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { BotEyes } from "@/components/BotEyes";
 
 export function Footer() {
   return (
@@ -16,13 +17,7 @@ export function Footer() {
         <div className="flex flex-wrap items-start justify-between gap-10 border-b border-[#FAF7F2]/12 pb-10">
           <div>
             <div className="flex items-center gap-3">
-              <span
-                className="flex h-8 w-10 items-center justify-center gap-1.5 rounded-lg bg-[#FAF7F2]"
-                aria-hidden="true"
-              >
-                <span className="block h-2 w-1.5 rounded-full bg-[#0F0E0D]" />
-                <span className="block h-2 w-1.5 rounded-full bg-[#0F0E0D]" />
-              </span>
+              <BotEyes size="sm" inverted />
               <span className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.03em]">
                 VaaniKavach
               </span>

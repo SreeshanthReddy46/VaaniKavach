@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { BotEyes } from "@/components/BotEyes";
 
 const NAV_LINKS = [
   { href: "#overview", label: "Overview" },
@@ -35,13 +36,7 @@ export function Navbar() {
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
         <a href="#top" className="group flex items-center gap-3">
-          <span
-            className="flex h-8 w-10 items-center justify-center gap-1.5 rounded-lg bg-[#0F0E0D] transition-transform duration-300 group-hover:scale-105"
-            aria-hidden="true"
-          >
-            <span className="block h-2 w-1.5 rounded-full bg-[#FAF7F2]" />
-            <span className="block h-2 w-1.5 rounded-full bg-[#FAF7F2]" />
-          </span>
+          <BotEyes size="sm" className="transition-transform duration-300 group-hover:scale-105" />
           <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.03em] text-[#0F0E0D]">
             VaaniKavach
           </span>
