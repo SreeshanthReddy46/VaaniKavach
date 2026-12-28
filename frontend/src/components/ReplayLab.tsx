@@ -158,9 +158,9 @@ export function ReplayLab() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-8"
         >
-          {/* Voice switcher */}
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="mr-2 text-xs tracking-[0.2em] text-[#6E665C] uppercase">
+          {/* Voice switcher (minimal underline tabs, no badges/pills) */}
+          <div className="flex flex-wrap items-center gap-6 border-b border-[#0F0E0D]/12 pb-3">
+            <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
               Voice
             </span>
             {data.voices.map((v) => {
@@ -173,10 +173,10 @@ export function ReplayLab() {
                     stopAudio();
                     setVoice(v.id);
                   }}
-                  className={`cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  className={`cursor-pointer border-b-2 pb-1 text-sm font-medium transition-all duration-200 ${
                     active
-                      ? "border-[#0F0E0D] bg-[#0F0E0D] text-[#FAF7F2]"
-                      : "border-[#0F0E0D]/15 bg-transparent text-[#0F0E0D] hover:border-[#0F0E0D]"
+                      ? "border-[#0F0E0D] text-[#0F0E0D]"
+                      : "border-transparent text-[#6E665C] hover:text-[#0F0E0D]"
                   }`}
                 >
                   {v.label}

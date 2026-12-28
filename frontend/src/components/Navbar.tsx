@@ -55,7 +55,7 @@ export function Navbar() {
           ))}
           <a
             href="#replay"
-            className="rounded-full bg-[#0F0E0D] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition-transform duration-200 hover:scale-[1.03]"
+            className="border-b border-[#0F0E0D] pb-0.5 text-sm font-semibold text-[#0F0E0D] transition-opacity duration-200 hover:opacity-65"
           >
             Listen
           </a>
