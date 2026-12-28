@@ -9,17 +9,17 @@ const PRODUCTS = [
   { name: "Sarvam Prism", Icon: ShieldCheck },
 ];
 
-// Repeated list creates a seamless infinite wavy typography flow.
-const TRACK = [...PRODUCTS, ...PRODUCTS, ...PRODUCTS, ...PRODUCTS];
+// Repeated list produces a seamless infinite wavy icon flow.
+const TRACK = [...PRODUCTS, ...PRODUCTS, ...PRODUCTS, ...PRODUCTS, ...PRODUCTS];
 
 export function SarvamWaveMarquee() {
   return (
     <section
       id="overview"
       aria-label="Sarvam AI products powering VaaniKavach"
-      className="relative overflow-hidden py-16 sm:py-24"
+      className="relative overflow-hidden py-14 sm:py-20"
     >
-      <div className="mx-auto mb-10 max-w-6xl px-6 text-center">
+      <div className="mx-auto mb-8 max-w-6xl px-6 text-center">
         <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">
           Built with Sarvam AI
         </p>
@@ -43,16 +43,17 @@ export function SarvamWaveMarquee() {
               <div
                 key={`${product.name}-${index}`}
                 style={{ animationDelay: `${(index % 4) * -0.9}s` }}
-                className="wave-item flex shrink-0 items-center gap-3.5 text-[#0F0E0D]/85 transition-opacity duration-300 hover:text-[#0F0E0D]"
+                className="wave-item group flex shrink-0 cursor-pointer items-center text-[#0F0E0D]/75 transition-colors duration-300 hover:text-[#0F0E0D]"
+                title={product.name}
+                aria-label={product.name}
               >
-                <Icon className="h-6 w-6 shrink-0 opacity-70" strokeWidth={1.6} />
-                <span className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-4xl">
+                <Icon
+                  className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:scale-110 sm:h-9 sm:w-9"
+                  strokeWidth={1.55}
+                />
+                <span className="max-w-0 overflow-hidden font-[family-name:var(--font-display)] text-xl font-semibold tracking-[-0.02em] whitespace-nowrap opacity-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:ml-3.5 group-hover:max-w-[220px] group-hover:opacity-100 sm:text-2xl">
                   {product.name}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="ml-6 inline-block h-1.5 w-1.5 rounded-full bg-[#0F0E0D]/25 sm:ml-10"
-                />
               </div>
             );
           })}
