@@ -1,28 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ArcScenarioList } from "@/components/ArcScenarioList";
+import { WaveformPlayer } from "@/components/WaveformPlayer";
 import type { DemoResultsPayload, DemoRun } from "@/types/demo";
-
-function Waveform({ playing, dark = false }: { playing: boolean; dark?: boolean }) {
-  return (
-    <div className="flex h-7 flex-1 items-center gap-[3px] overflow-hidden" aria-hidden="true">
-      {Array.from({ length: 24 }).map((_, index) => (
-        <span
-          key={index}
-          style={playing ? { animationDelay: `${(index % 6) * 0.11}s` } : undefined}
-          className={`w-full rounded-full transition-colors duration-200 ${
-            playing
-              ? `audio-bar-playing ${dark ? "bg-[#FAF7F2]" : "bg-[#0F0E0D]"}`
-              : `h-1.5 ${dark ? "bg-[#FAF7F2]/25" : "bg-[#0F0E0D]/20"}`
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
 
 function Meter({ label, value, detail }: { label: string; value: number; detail: string }) {
   const pct = Math.max(0, Math.min(100, value * 100));
@@ -48,12 +30,28 @@ function Meter({ label, value, detail }: { label: string; value: number; detail:
 }
 
 export function ReplayLab() {
+  const trackRef = useRef<HTMLElement | null>(null);
   const [data, setData] = useState<DemoResultsPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voice, setVoice] = useState<string>("");
   const [scenarioIndex, setScenarioIndex] = useState<number>(0);
   const [playingKey, setPlayingKey] = useState<"customer" | "bot" | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Hold the Replay Lab pinned while scrolling through all scenarios 0 -> last.
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (!data || data.scenarios.length <= 1) return;
+    const maxIdx = data.scenarios.length - 1;
+    const nextIdx = Math.min(maxIdx, Math.max(0, Math.floor(latest * (maxIdx + 0.99))));
+    if (nextIdx !== scenarioIndex) {
+      setPlayingKey(null);
+      setScenarioIndex(nextIdx);
+    }
+  });
 
   useEffect(() => {
     fetch("/results.json")
@@ -68,33 +66,21 @@ export function ReplayLab() {
       .catch(() => setError("Recorded runs could not be loaded from results.json."));
   }, []);
 
-  const stopAudio = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
+  const jumpToScenario = (index: number) => {
     setPlayingKey(null);
-  };
-
-  const togglePlay = (who: "customer" | "bot", src: string) => {
-    const normalizedSrc = src.startsWith("/") ? src : `/${src}`;
-    if (playingKey === who && audioRef.current && !audioRef.current.paused) {
-      stopAudio();
-      return;
+    setScenarioIndex(index);
+    const track = trackRef.current;
+    if (!track || !data || data.scenarios.length <= 1) return;
+    // Also sync window scroll position on desktop so sticky scroll stays aligned.
+    if (window.innerWidth >= 1024) {
+      const scrollable = track.offsetHeight - window.innerHeight;
+      if (scrollable > 0) {
+        const targetRatio = index / (data.scenarios.length - 1);
+        const top = track.getBoundingClientRect().top + window.scrollY + scrollable * targetRatio;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
     }
-    stopAudio();
-    const audio = new Audio(normalizedSrc);
-    audioRef.current = audio;
-    setPlayingKey(who);
-    audio.onended = () => setPlayingKey(null);
-    audio.play().catch(() => setPlayingKey(null));
   };
-
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) audioRef.current.pause();
-    };
-  }, []);
 
   const activeRun: DemoRun | undefined = data?.runs.find(
     (item) => item.voice === voice && item.scenario_index === scenarioIndex
@@ -106,229 +92,195 @@ export function ReplayLab() {
   const failCount = voiceRuns.filter((r) => r.verdict === "FAIL" || r.verdict === "ERROR").length;
 
   return (
-    <section id="replay" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10 flex flex-wrap items-end justify-between gap-6"
-      >
-        <div>
-          <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">
-            Replay Lab · Recorded Real Runs
-          </p>
-          <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.03em] text-[#0F0E0D] sm:text-5xl">
-            Hear every call. Inspect every verdict.
-          </h2>
+    <section
+      id="replay"
+      ref={trackRef}
+      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:h-[260vh] lg:py-0"
+    >
+      <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">
+              Replay Lab · Scroll to step through calls
+            </p>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.03em] text-[#0F0E0D] sm:text-5xl">
+              Hear every call. Scrub every wave.
+            </h2>
+          </div>
+
+          <div className="flex gap-8 border-b border-[#0F0E0D]/12 pb-3">
+            <div>
+              <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
+                {passCount}
+              </div>
+              <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Pass</div>
+            </div>
+            <div>
+              <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
+                {reviewCount}
+              </div>
+              <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Review</div>
+            </div>
+            <div>
+              <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
+                {failCount}
+              </div>
+              <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Fail</div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex gap-8 border-b border-[#0F0E0D]/12 pb-3">
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
-              {passCount}
+        {error && (
+          <div className="rounded-[2rem] border border-[#0F0E0D]/15 bg-[#F0E9DC] p-10 text-center text-sm text-[#3A3530]">
+            {error}
+          </div>
+        )}
+
+        {data && (
+          <div className="space-y-6">
+            {/* Voice switcher */}
+            <div className="flex flex-wrap items-center gap-6 border-b border-[#0F0E0D]/12 pb-3">
+              <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
+                Voice
+              </span>
+              {data.voices.map((v) => {
+                const active = v.id === voice;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => {
+                      setPlayingKey(null);
+                      setVoice(v.id);
+                    }}
+                    className={`cursor-pointer border-b-2 pb-1 text-sm font-medium transition-all duration-200 ${
+                      active
+                        ? "border-[#0F0E0D] text-[#0F0E0D]"
+                        : "border-transparent text-[#6E665C] hover:text-[#0F0E0D]"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
             </div>
-            <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Pass</div>
-          </div>
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
-              {reviewCount}
+
+            {/* Turning Arc Scenario List + Scrubbable Call Inspector */}
+            <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-center">
+              <ArcScenarioList
+                scenarios={data.scenarios}
+                runs={data.runs}
+                selectedVoice={voice}
+                selectedIndex={scenarioIndex}
+                onSelect={jumpToScenario}
+              />
+
+              <AnimatePresence mode="wait">
+                {activeRun && (
+                  <motion.div
+                    key={`${activeRun.voice}-${activeRun.scenario_index}`}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    className="rounded-[2rem] border border-[#0F0E0D]/12 bg-[#F0E9DC]/70 p-6 sm:p-8"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#0F0E0D]/12 pb-5">
+                      <div>
+                        <div className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
+                          {activeRun.id} · {activeRun.lang} · intent: {activeRun.intent}
+                        </div>
+                        <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-[#0F0E0D] sm:text-3xl">
+                          {activeRun.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm text-[#3A3530]">
+                          {activeRun.reason || activeRun.expected}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.03em] text-[#0F0E0D]">
+                          {activeRun.verdict}
+                        </div>
+                        <div className="text-xs text-[#6E665C]">
+                          {activeRun.buggy ? "Planted 2-day bug" : "Expected policy"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Dual Scrubbable Waveform Players */}
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <div className="rounded-[1.5rem] bg-[#FAF7F2] p-5">
+                        <WaveformPlayer
+                          src={activeRun.customer_audio}
+                          label="Customer"
+                          sublabel="Bulbul v4 Pro"
+                          isPlaying={playingKey === "customer"}
+                          onPlayToggle={() =>
+                            setPlayingKey((prev) => (prev === "customer" ? null : "customer"))
+                          }
+                        />
+                        <p className="mt-4 text-xs text-[#6E665C]">Sent</p>
+                        <p className="text-sm text-[#0F0E0D]">{activeRun.customer}</p>
+                        <p className="mt-2.5 text-xs text-[#6E665C]">Saaras v4 heard</p>
+                        <p className="text-sm text-[#3A3530]">{activeRun.heard}</p>
+                      </div>
+
+                      <div className="rounded-[1.5rem] bg-[#0F0E0D] p-5 text-[#FAF7F2]">
+                        <WaveformPlayer
+                          src={activeRun.bot_audio}
+                          label="Demo Bot"
+                          sublabel="Bulbul v4 Pro"
+                          dark
+                          isPlaying={playingKey === "bot"}
+                          onPlayToggle={() =>
+                            setPlayingKey((prev) => (prev === "bot" ? null : "bot"))
+                          }
+                        />
+                        <p className="mt-4 text-xs text-[#FAF7F2]/55">Saaras v4 heard from bot</p>
+                        <p className="text-sm text-[#FAF7F2]">{activeRun.reply}</p>
+                        <p className="mt-2.5 text-xs text-[#FAF7F2]/55">Action logged</p>
+                        <p className="font-mono text-xs text-[#FAF7F2]/90">
+                          {activeRun.action} (expected: {activeRun.expected_action})
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Checks Breakdown */}
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <Meter
+                        label="Prism Correctness"
+                        value={activeRun.scores?.correct ?? activeRun.score}
+                        detail="Policy accuracy checked by Sarvam Prism"
+                      />
+                      <Meter
+                        label="Prism Polite Tone"
+                        value={activeRun.scores?.polite ?? activeRun.score}
+                        detail="Evaluated from transcript text only"
+                      />
+                      <div className="border-t border-[#0F0E0D]/10 pt-3.5 text-sm">
+                        <div className="flex justify-between">
+                          <span className="font-medium text-[#0F0E0D]">Facts Check</span>
+                          <span className="font-semibold tracking-[0.14em] uppercase">
+                            {activeRun.facts ? "PASS" : "FAIL"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="border-t border-[#0F0E0D]/10 pt-3.5 text-sm">
+                        <div className="flex justify-between">
+                          <span className="font-medium text-[#0F0E0D]">Action Log Check</span>
+                          <span className="font-semibold tracking-[0.14em] uppercase">
+                            {activeRun.action_ok ? "PASS" : "FAIL"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-            <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Review</div>
           </div>
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#0F0E0D]">
-              {failCount}
-            </div>
-            <div className="text-[11px] tracking-[0.16em] text-[#6E665C] uppercase">Fail</div>
-          </div>
-        </div>
-      </motion.div>
-
-      {error && (
-        <div className="rounded-[2rem] border border-[#0F0E0D]/15 bg-[#F0E9DC] p-10 text-center text-sm text-[#3A3530]">
-          {error}
-        </div>
-      )}
-
-      {data && (
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-8"
-        >
-          {/* Voice switcher (minimal underline tabs, no badges/pills) */}
-          <div className="flex flex-wrap items-center gap-6 border-b border-[#0F0E0D]/12 pb-3">
-            <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
-              Voice
-            </span>
-            {data.voices.map((v) => {
-              const active = v.id === voice;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => {
-                    stopAudio();
-                    setVoice(v.id);
-                  }}
-                  className={`cursor-pointer border-b-2 pb-1 text-sm font-medium transition-all duration-200 ${
-                    active
-                      ? "border-[#0F0E0D] text-[#0F0E0D]"
-                      : "border-transparent text-[#6E665C] hover:text-[#0F0E0D]"
-                  }`}
-                >
-                  {v.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Turning Arc Scenario List + Call Inspector */}
-          <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-center">
-            <ArcScenarioList
-              scenarios={data.scenarios}
-              runs={data.runs}
-              selectedVoice={voice}
-              selectedIndex={scenarioIndex}
-              onSelect={(idx) => {
-                stopAudio();
-                setScenarioIndex(idx);
-              }}
-            />
-
-            <AnimatePresence mode="wait">
-              {activeRun && (
-                <motion.div
-                  key={`${activeRun.voice}-${activeRun.scenario_index}`}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-[2rem] border border-[#0F0E0D]/12 bg-[#F0E9DC]/70 p-6 sm:p-9"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#0F0E0D]/12 pb-6">
-                    <div>
-                      <div className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
-                        {activeRun.id} · {activeRun.lang} · intent: {activeRun.intent}
-                      </div>
-                      <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-[#0F0E0D] sm:text-3xl">
-                        {activeRun.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-[#3A3530]">
-                        {activeRun.reason || activeRun.expected}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.03em] text-[#0F0E0D]">
-                        {activeRun.verdict}
-                      </div>
-                      <div className="text-xs text-[#6E665C]">
-                        {activeRun.buggy ? "Planted 2-day bug" : "Expected policy"}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Dual Audio Players */}
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-[1.5rem] bg-[#FAF7F2] p-5">
-                      <div className="mb-3 flex items-center justify-between text-xs text-[#6E665C]">
-                        <span className="font-semibold text-[#0F0E0D]">Customer</span>
-                        <span>Bulbul v4 Pro</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => togglePlay("customer", activeRun.customer_audio)}
-                          aria-label="Play customer audio"
-                          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0F0E0D] text-[#FAF7F2] transition-transform hover:scale-105"
-                        >
-                          {playingKey === "customer" ? (
-                            <Pause className="h-4 w-4" />
-                          ) : (
-                            <Play className="h-4 w-4 translate-x-[1px]" />
-                          )}
-                        </button>
-                        <Waveform playing={playingKey === "customer"} />
-                      </div>
-                      <p className="mt-4 text-xs text-[#6E665C]">Sent</p>
-                      <p className="text-sm text-[#0F0E0D]">{activeRun.customer}</p>
-                      <p className="mt-3 text-xs text-[#6E665C]">Saaras v4 heard</p>
-                      <p className="text-sm text-[#3A3530]">{activeRun.heard}</p>
-                    </div>
-
-                    <div className="rounded-[1.5rem] bg-[#0F0E0D] p-5 text-[#FAF7F2]">
-                      <div className="mb-3 flex items-center justify-between text-xs text-[#FAF7F2]/60">
-                        <span className="font-semibold text-[#FAF7F2]">Demo Bot</span>
-                        <span>Bulbul v4 Pro</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => togglePlay("bot", activeRun.bot_audio)}
-                          aria-label="Play bot audio"
-                          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-[#0F0E0D] transition-transform hover:scale-105"
-                        >
-                          {playingKey === "bot" ? (
-                            <Pause className="h-4 w-4" />
-                          ) : (
-                            <Play className="h-4 w-4 translate-x-[1px]" />
-                          )}
-                        </button>
-                        <Waveform playing={playingKey === "bot"} dark />
-                      </div>
-                      <p className="mt-4 text-xs text-[#FAF7F2]/55">Saaras v4 heard from bot</p>
-                      <p className="text-sm text-[#FAF7F2]">{activeRun.reply}</p>
-                      <p className="mt-3 text-xs text-[#FAF7F2]/55">Action logged</p>
-                      <p className="font-mono text-xs text-[#FAF7F2]/90">
-                        {activeRun.action} (expected: {activeRun.expected_action})
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Checks Breakdown */}
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                    <Meter
-                      label="Prism Correctness"
-                      value={activeRun.scores?.correct ?? activeRun.score}
-                      detail="Policy accuracy checked by Sarvam Prism"
-                    />
-                    <Meter
-                      label="Prism Polite Tone"
-                      value={activeRun.scores?.polite ?? activeRun.score}
-                      detail="Evaluated from transcript text only"
-                    />
-                    <div className="border-t border-[#0F0E0D]/10 pt-4 text-sm">
-                      <div className="flex justify-between">
-                        <span className="font-medium text-[#0F0E0D]">Facts Check</span>
-                        <span className="font-semibold tracking-[0.14em] uppercase">
-                          {activeRun.facts ? "PASS" : "FAIL"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-[#6E665C]">
-                        Whole-word number and phrase matching against policy.
-                      </p>
-                    </div>
-                    <div className="border-t border-[#0F0E0D]/10 pt-4 text-sm">
-                      <div className="flex justify-between">
-                        <span className="font-medium text-[#0F0E0D]">Action Log Check</span>
-                        <span className="font-semibold tracking-[0.14em] uppercase">
-                          {activeRun.action_ok ? "PASS" : "FAIL"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-[#6E665C]">
-                        Ensures the bot never fakes or misfires a cancellation.
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </motion.div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
