@@ -87,7 +87,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
                   >
                     <BotEyes size="sm" />
                   </motion.div>
-                  <div className="flex font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] text-[#0F0E0D] sm:text-6xl">
+                  <div className="flex font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.04em] text-[#0F0E0D] sm:text-6xl">
                     {WORDMARK.map((char, index) => (
                       <motion.span
                         key={`${char}-${index}`}

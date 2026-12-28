@@ -97,7 +97,7 @@ export function ReplayLab() {
       ref={trackRef}
       className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:h-[260vh] lg:py-0"
     >
-      <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-20">
+      <div className="lg:sticky lg:top-0 lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:py-20">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-xs tracking-[0.26em] text-[#6E665C] uppercase">

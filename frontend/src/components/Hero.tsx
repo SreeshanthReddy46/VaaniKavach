@@ -37,9 +37,9 @@ export function Hero() {
     <section
       id="top"
       ref={trackRef}
-      className="relative h-[145vh] w-full bg-[#FAF7F2]"
+      className="relative h-[135vh] w-full bg-[#FAF7F2] sm:h-[145vh]"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+      <div className="sticky top-0 flex h-[100dvh] w-full items-center justify-center overflow-hidden">
         <motion.div
           style={{ scale, borderRadius, y, opacity: innerOpacity }}
           className="relative flex h-full w-full items-center overflow-hidden bg-[#0F0E0D] text-[#FAF7F2] shadow-[0_30px_90px_rgba(15,14,13,0.18)] will-change-transform"
@@ -48,7 +48,7 @@ export function Hero() {
           <motion.div
             aria-hidden="true"
             style={{ rotate: emblemRotate, scale: emblemScale, opacity: emblemOpacity }}
-            className="pointer-events-none absolute top-1/2 right-[-6%] h-[28rem] w-[28rem] -translate-y-1/2 sm:right-[2%] lg:h-[34rem] lg:w-[34rem]"
+            className="pointer-events-none absolute top-1/2 right-[-14%] h-72 w-72 -translate-y-1/2 sm:right-[2%] sm:h-[28rem] sm:w-[28rem] lg:h-[34rem] lg:w-[34rem]"
           >
             <motion.span
               style={{ x: ring1X, y: ring1Y }}
@@ -76,7 +76,7 @@ export function Hero() {
             />
           </motion.div>
 
-          <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-12 px-7 pt-20 sm:px-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+          <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-8 px-6 py-24 sm:gap-12 sm:px-14 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
               <motion.p
                 initial={{ opacity: 0, y: 14 }}

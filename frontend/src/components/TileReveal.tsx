@@ -16,12 +16,12 @@ interface TileConfig {
 }
 
 const TILES: TileConfig[] = [
-  { id: "t1", posClass: "top-[10%] left-[4%] sm:left-[7%]", startX: -120, startY: -70, startRotate: -12, dark: true, label: "Bulbul v4 Pro", icon: "tts", delay: 0.05 },
-  { id: "t2", posClass: "top-[10%] right-[4%] sm:right-[7%]", startX: 120, startY: -70, startRotate: 12, dark: false, label: "Saaras v4", icon: "stt", delay: 0.12 },
-  { id: "t3", posClass: "bottom-[10%] left-[4%] sm:left-[8%]", startX: -120, startY: 70, startRotate: 10, dark: false, label: "Sarvam 105B", icon: "llm", delay: 0.18 },
-  { id: "t4", posClass: "bottom-[10%] right-[4%] sm:right-[7%]", startX: 120, startY: 70, startRotate: -10, dark: true, label: "Sarvam Prism", icon: "prism", delay: 0.24 },
-  { id: "t5", posClass: "top-[45%] left-[2%] hidden xl:flex", startX: -140, startY: 10, startRotate: -8, dark: true, label: "7 Days · Policy", icon: "pass", delay: 0.3 },
-  { id: "t6", posClass: "top-[45%] right-[2%] hidden xl:flex", startX: 140, startY: -10, startRotate: 8, dark: false, label: "2 Days · Bug", icon: "fail", delay: 0.36 },
+  { id: "t1", posClass: "top-[6%] left-[4%] sm:top-[10%] sm:left-[7%] hidden sm:flex", startX: -100, startY: -60, startRotate: -12, dark: true, label: "Bulbul v4 Pro", icon: "tts", delay: 0.05 },
+  { id: "t2", posClass: "top-[6%] right-[4%] sm:top-[10%] sm:right-[7%] hidden sm:flex", startX: 100, startY: -60, startRotate: 12, dark: false, label: "Saaras v4", icon: "stt", delay: 0.12 },
+  { id: "t3", posClass: "bottom-[6%] left-[4%] sm:bottom-[10%] sm:left-[8%] hidden sm:flex", startX: -100, startY: 60, startRotate: 10, dark: false, label: "Sarvam 105B", icon: "llm", delay: 0.18 },
+  { id: "t4", posClass: "bottom-[6%] right-[4%] sm:bottom-[10%] sm:right-[7%] hidden sm:flex", startX: 100, startY: 60, startRotate: -10, dark: true, label: "Sarvam Prism", icon: "prism", delay: 0.24 },
+  { id: "t5", posClass: "top-[45%] left-[2%] hidden xl:flex", startX: -130, startY: 10, startRotate: -8, dark: true, label: "7 Days · Policy", icon: "pass", delay: 0.3 },
+  { id: "t6", posClass: "top-[45%] right-[2%] hidden xl:flex", startX: 130, startY: -10, startRotate: 8, dark: false, label: "2 Days · Bug", icon: "fail", delay: 0.36 },
 ];
 
 function TileIcon({ icon }: { icon: TileConfig["icon"] }) {
