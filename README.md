@@ -23,19 +23,24 @@
 - **Recorded demo export (`backend/export_demo.py`):** Ran **15 real end-to-end runs** (`5 scenarios × 3 voices`) in 50s, saving `frontend/results.json` and 30 `.wav` clips in `frontend/audio/`.
   - **12 / 12** normal runs (`Refund`, `Cancel order`, `Do not cancel`, `OTP shared`) → **`PASS`**
   - **3 / 3** planted-bug runs (`T01-te` with `buggy=true`) → **`FAIL`** (`0.0308`, `0.0308`, `0.0242`)
-- **Zero-build replay dashboard (`frontend/index.html`):** Single-file responsive HTML/CSS/JS dashboard with voice switcher, scenario tabs, animated dual audio players, facts/action/Prism breakdown bars, and a clickable 15-run matrix.
+- **Next.js Replay Dashboard (`frontend/`):** Minimalist **cream & black** interface built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Lucide React** (zero badges, static export `output: "export"`).
+  - Intro splash animation with a blinking-eye box that steps back and morphs into the **VaaniKavach** wordmark.
+  - Animated navbar, curved obsidian hero card with scroll parallax, and continuous **wavy Sarvam AI product marquee** (`Bulbul v4 Pro`, `Saaras v4`, `Sarvam 105B`, `Sarvam Prism`).
+  - Interactive **Replay Lab** reading `/results.json` and playing all 30 real `.wav` clips from `frontend/public/audio/`.
 - **Security audit (F7):** Zero API keys or tokens anywhere in `frontend/`.
 
 ### Preview Frontend Locally
 ```powershell
-python -m http.server 5500 --directory frontend
+pnpm --dir frontend install
+pnpm --dir frontend dev
 ```
-Open **`http://localhost:5500`**.
+Open **`http://localhost:3000`**.
 
 ### Deploy Frontend (Vercel or Cloudflare Pages)
 - Import `SreeshanthReddy46/VaaniKavach`
 - Set **Root Directory** to `frontend`
-- Leave **Build Command** empty and **Framework Preset** as **Other / None**
+- **Vercel:** auto-detects Next.js and deploys static output seamlessly.
+- **Cloudflare Pages:** Build command `pnpm build`, Output directory `out`.
 - No environment variables or API keys needed!
 
 ---

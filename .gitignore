@@ -11,15 +11,18 @@ __pycache__/
 
 # Audio & local runtime data
 *.wav
-!frontend/audio/*.wav
+!frontend/public/audio/*.wav
 *.mp3
 *.db
 *.sqlite3
 backend/data/audio/
 
-# Node / frontend (for later days)
+# Node / Next.js
 node_modules/
 dist/
+.next/
+frontend/out/
+frontend/next-env.d.ts
 
 # OS / editor
 .DS_Store

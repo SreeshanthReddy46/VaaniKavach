@@ -40,7 +40,7 @@ PICK: list[tuple[str, str, bool]] = [
 
 def main() -> None:
     cases = {case["id"]: case for case in load_cases()}
-    frontend_dir = ROOT_DIR / "frontend"
+    frontend_dir = ROOT_DIR / "frontend" / "public"
     audio_out = frontend_dir / "audio"
     audio_out.mkdir(parents=True, exist_ok=True)
 

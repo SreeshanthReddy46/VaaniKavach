@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #faf7f2;
+  --cream-deep: #f0e9dc;
+  --ink: #0f0e0d;
+  --ink-soft: #3a3530;
+  --ink-muted: #6e665c;
+  --hairline: rgba(15, 14, 13, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waveFloat {
+  0%, 100% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.wave-item {
+  animation: waveFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes audioBar {
+  0%, 100% {
+    height: 5px;
+  }
+  50% {
+    height: 24px;
+  }
+}
+
+.audio-bar-playing {
+  animation: audioBar 0.72s ease-in-out infinite;
+}
