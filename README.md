@@ -141,6 +141,11 @@ npx wrangler secret put SARVAM_API_KEY
 npx wrangler secret put APP_TOKEN
 npx wrangler deploy
 cd ..
+
+# 6. Or run the entire app anywhere with Docker (Windows, macOS, Linux)
+copy .env.example .env   # optional: only needed for live POST calls
+docker compose up --build
+# Frontend: http://localhost:3000  |  Backend: http://localhost:8000/docs
 ```
 
 ---

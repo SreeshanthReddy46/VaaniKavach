@@ -1,0 +1,28 @@
+# Secrets & local environments (NEVER copy into Docker images)
+.env
+.env.*
+!.env.example
+frontend/.env.local
+
+# Git & editor
+.git
+.gitignore
+.vscode
+
+# Python virtualenvs & caches
+.venv
+backend/.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+
+# Node / Next.js build outputs
+node_modules
+frontend/node_modules
+frontend/.next
+frontend/out
+
+# Local temporary audio
+*.wav
+!frontend/public/audio/*.wav
+backend/data/audio
