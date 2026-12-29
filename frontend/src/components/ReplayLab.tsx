@@ -37,6 +37,8 @@ function Meter({ label, value, detail }: { label: string; value: number; detail:
 
 export function ReplayLab() {
   const trackRef = useRef<HTMLElement | null>(null);
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollTimerRef = useRef<number | null>(null);
   const [data, setData] = useState<DemoResultsPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voice, setVoice] = useState<string>("");
@@ -52,21 +54,36 @@ export function ReplayLab() {
   const [liveError, setLiveError] = useState<string | null>(null);
   const [liveResult, setLiveResult] = useState<DemoRun | null>(null);
 
+  const voiceRuns = data?.runs.filter((item) => item.voice === voice) ?? [];
+  const visibleScenarios = data
+    ? data.scenarios.filter((sc) => voiceRuns.some((r) => r.scenario_index === sc.index))
+    : [];
+
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ["start start", "end end"],
   });
 
-  // Hold the Replay Lab pinned while scrolling through all scenarios 0 -> last.
+  // Pin Replay Lab strictly through this voice's visible scenarios, then release cleanly.
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (!data || data.scenarios.length <= 1) return;
-    const maxIdx = data.scenarios.length - 1;
-    const nextIdx = Math.min(maxIdx, Math.max(0, Math.floor(latest * (maxIdx + 0.99))));
-    if (nextIdx !== scenarioIndex) {
+    if (isProgrammaticScrollRef.current || visibleScenarios.length <= 1) return;
+    const clamped = Math.max(0, Math.min(1, latest));
+    const pos = Math.min(
+      visibleScenarios.length - 1,
+      Math.floor(clamped * visibleScenarios.length)
+    );
+    const targetScenario = visibleScenarios[pos];
+    if (targetScenario && targetScenario.index !== scenarioIndex) {
       setPlayingKey(null);
-      setScenarioIndex(nextIdx);
+      setScenarioIndex(targetScenario.index);
     }
   });
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/results.json")
@@ -85,33 +102,36 @@ export function ReplayLab() {
     setPlayingKey(null);
     setScenarioIndex(index);
     const track = trackRef.current;
-    if (!track || !data || data.scenarios.length <= 1) return;
-    // Also sync window scroll position on desktop so sticky scroll stays aligned.
+    const pos = visibleScenarios.findIndex((s) => s.index === index);
+    if (!track || pos < 0 || visibleScenarios.length <= 1) return;
     if (window.innerWidth >= 1024) {
       const scrollable = track.offsetHeight - window.innerHeight;
       if (scrollable > 0) {
-        const targetRatio = index / (data.scenarios.length - 1);
+        isProgrammaticScrollRef.current = true;
+        if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+        const targetRatio = (pos + 0.5) / visibleScenarios.length;
         const top = track.getBoundingClientRect().top + window.scrollY + scrollable * targetRatio;
         window.scrollTo({ top, behavior: "smooth" });
+        scrollTimerRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+        }, 650);
       }
     }
   };
 
-  const voiceRuns = data?.runs.filter((item) => item.voice === voice) ?? [];
-  const visibleScenarios = data
-    ? data.scenarios.filter((sc) => voiceRuns.some((r) => r.scenario_index === sc.index))
-    : [];
   const activeRun: DemoRun | undefined =
     voiceRuns.find((item) => item.scenario_index === scenarioIndex) ?? voiceRuns[0];
   const passCount = voiceRuns.filter((r) => r.verdict === "PASS").length;
   const reviewCount = voiceRuns.filter((r) => r.verdict === "REVIEW").length;
   const failCount = voiceRuns.filter((r) => r.verdict === "FAIL" || r.verdict === "ERROR").length;
+  const desktopTrackClass =
+    visibleScenarios.length <= 2 ? "lg:h-[150vh]" : "lg:h-[240vh]";
 
   return (
     <section
       id="replay"
       ref={trackRef}
-      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:h-[260vh] lg:py-0"
+      className={`relative mx-auto max-w-6xl px-4 py-12 sm:px-6 ${desktopTrackClass} lg:py-0`}
     >
       <div className="lg:sticky lg:top-0 lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:py-20">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-6">

@@ -115,9 +115,8 @@ export function ArcScenarioList({
         </div>
       </div>
 
-      {/* Desktop slow-scroll turning Arc List (stops cleanly at first & last) */}
+      {/* Desktop turning Arc List (driven smoothly by Replay Lab sticky scroll or click/keys) */}
       <div
-        onWheel={handleWheel}
         tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
