@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.bot.agent import handle
-from app.evaluator.cases import load_cases
+from app.evaluator.cases import HINDI_CASES, load_cases
 from app.evaluator.rules import action_ok, explain_verdict, facts_ok, verdict
 from app.main import _REQUEST_TIMES, app
 from app.sarvam.llm import parse_intent_payload
@@ -40,6 +40,11 @@ def test_load_cases_has_20_unique_cases() -> None:
     assert len(cases) == 20
     assert len({c["id"] for c in cases}) == 20
     assert {c["lang"] for c in cases} == {"en-IN", "te-IN"}
+
+
+def test_hindi_cases_valid() -> None:
+    assert [c["id"] for c in HINDI_CASES] == ["T01-hi", "T07-hi"]
+    assert all(c["lang"] == "hi-IN" and c["action"] == "none" for c in HINDI_CASES)
 
 
 def test_verdicts() -> None:

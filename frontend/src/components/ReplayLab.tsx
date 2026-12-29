@@ -97,11 +97,12 @@ export function ReplayLab() {
     }
   };
 
-  const activeRun: DemoRun | undefined = data?.runs.find(
-    (item) => item.voice === voice && item.scenario_index === scenarioIndex
-  );
-
   const voiceRuns = data?.runs.filter((item) => item.voice === voice) ?? [];
+  const visibleScenarios = data
+    ? data.scenarios.filter((sc) => voiceRuns.some((r) => r.scenario_index === sc.index))
+    : [];
+  const activeRun: DemoRun | undefined =
+    voiceRuns.find((item) => item.scenario_index === scenarioIndex) ?? voiceRuns[0];
   const passCount = voiceRuns.filter((r) => r.verdict === "PASS").length;
   const reviewCount = voiceRuns.filter((r) => r.verdict === "REVIEW").length;
   const failCount = voiceRuns.filter((r) => r.verdict === "FAIL" || r.verdict === "ERROR").length;
@@ -287,11 +288,14 @@ export function ReplayLab() {
             {/* Turning Arc Scenario List + Scrubbable Call Inspector */}
             <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-center">
               <ArcScenarioList
-                scenarios={data.scenarios}
+                scenarios={visibleScenarios}
                 runs={data.runs}
                 selectedVoice={voice}
-                selectedIndex={scenarioIndex}
-                onSelect={jumpToScenario}
+                selectedIndex={visibleScenarios.findIndex((s) => s.index === (activeRun?.scenario_index ?? scenarioIndex))}
+                onSelect={(pos) => {
+                  const target = visibleScenarios[pos];
+                  if (target) jumpToScenario(target.index);
+                }}
               />
 
               <AnimatePresence mode="wait">

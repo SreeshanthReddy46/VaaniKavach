@@ -74,11 +74,12 @@ flowchart LR
 
 | Suite / Artifact | Actual Verified Output |
 | :--- | :--- |
-| **`pytest -v`** | **`24 passed in 1.72s`** (zero warnings) |
+| **`pytest -v`** | **`25 passed`** (zero warnings) |
 | **`pnpm --dir frontend audit --prod`** | **`No known vulnerabilities found`** |
 | **`backend/data/sample_run.json`** *(20 clean cases)* | **`20 PASS`**, `0 FAIL`, `0 REVIEW`, `0 ERROR` (`T07` `action=none`; `T09` never repeats `4821`) |
 | **`backend/data/buggy_run.json`** *(20 cases, `buggy=true`)* | **`17 PASS`**, **`2 FAIL`** (`T01-en` `0.0267`, `T01-te` `0.0242`), **`1 REVIEW`** (`T07-en` `polite=0.7794`) |
-| **`frontend/public/results.json`** *(replay showcase)* | **`15 runs`** (`5 scenarios × 3 voices`: **`12 PASS`**, **`3 FAIL`** on planted bug `0.0308`, `0.0308`, `0.0242`) + **`30/30` `.wav` clips** |
+| **`frontend/public/results.json`** *(replay showcase)* | **`17 runs`** (`EN`, `TE-EN`, `HI` across 4 voices: **`14 PASS`**, **`3 FAIL`** on planted bug `0.0308`, `0.0308`, `0.0242`) + **`34/34` `.wav` clips** |
+| **Hindi live tests (`hi-IN` · `aparna_hi_customer`)** | `T01-hi` **`PASS`** (`correct=0.974`, `polite=0.8304`) · `T07-hi` **`PASS`** (`action=none`, `correct=0.9776`, `polite=0.8681`) |
 | **Secret audit** | `git log --all --oneline -- .env` is empty; `0` key hits across source & built `frontend/out` |
 
 ### Verdict Thresholds

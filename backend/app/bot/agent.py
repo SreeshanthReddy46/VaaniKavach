@@ -24,7 +24,7 @@ NEGATED_CANCEL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-STATUS_HINT_PATTERN = re.compile(r"(status|స్టేటస్|स्थिति|where\s+is)", re.IGNORECASE)
+STATUS_HINT_PATTERN = re.compile(r"(status|sirf\s+status|స్టేటస్|स्टेटस|स्थिति|where\s+is)", re.IGNORECASE)
 ORDER_ID_PATTERN = re.compile(r"\b(\d{3})\b")
 
 

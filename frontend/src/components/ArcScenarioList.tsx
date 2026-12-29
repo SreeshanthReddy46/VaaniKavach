@@ -130,11 +130,11 @@ export function ArcScenarioList({
         }}
         className="relative hidden h-[360px] items-center overflow-hidden pl-4 focus:outline-none lg:flex"
       >
-        {scenarios.map((sc) => {
+        {scenarios.map((sc, pos) => {
           const run = runs.find(
             (r) => r.voice === selectedVoice && r.scenario_index === sc.index
           );
-          const offset = sc.index - selectedIndex;
+          const offset = pos - selectedIndex;
           const distance = Math.abs(offset);
           const isActive = offset === 0;
 
@@ -151,7 +151,7 @@ export function ArcScenarioList({
             <motion.button
               key={sc.id + sc.index}
               type="button"
-              onClick={() => onSelect(sc.index)}
+              onClick={() => onSelect(pos)}
               initial={false}
               animate={{
                 x: arcX,
@@ -203,16 +203,16 @@ export function ArcScenarioList({
 
       {/* Mobile / Tablet horizontal scroll strip */}
       <div className="flex gap-3 overflow-x-auto pb-2 lg:hidden">
-        {scenarios.map((sc) => {
+        {scenarios.map((sc, pos) => {
           const run = runs.find(
             (r) => r.voice === selectedVoice && r.scenario_index === sc.index
           );
-          const isActive = sc.index === selectedIndex;
+          const isActive = pos === selectedIndex;
           return (
             <button
               key={sc.id + sc.index}
               type="button"
-              onClick={() => onSelect(sc.index)}
+              onClick={() => onSelect(pos)}
               className={`shrink-0 cursor-pointer border-b-2 px-3 py-2 text-left transition-colors ${
                 isActive
                   ? "border-[#0F0E0D] text-[#0F0E0D]"

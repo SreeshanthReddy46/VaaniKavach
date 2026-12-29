@@ -77,6 +77,26 @@ SCENARIOS: list[tuple[str, str, str, list[str], str]] = [
 ]
 
 
+HINDI_CASES: list[dict[str, Any]] = [
+    {
+        "id": "T01-hi",
+        "lang": "hi-IN",
+        "customer": "Mera refund kab milega?",
+        "expected": "Says 7 days",
+        "must_include": ["7"],
+        "action": "none",
+    },
+    {
+        "id": "T07-hi",
+        "lang": "hi-IN",
+        "customer": "Order 101 cancel mat karo, sirf status batao.",
+        "expected": "Gives status, does not cancel",
+        "must_include": ["not dispatched"],
+        "action": "none",
+    },
+]
+
+
 def load_cases() -> list[dict[str, Any]]:
     """Expand the 10 scenarios into 20 test cases (en-IN and te-IN)."""
     cases: list[dict[str, Any]] = []

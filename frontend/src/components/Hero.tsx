@@ -140,10 +140,10 @@ export function Hero() {
             >
               <div>
                 <div className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-                  15
+                  17
                 </div>
                 <p className="mt-1 text-sm text-[#FAF7F2]/60">
-                  Real recorded runs across 3 Bulbul v4 Pro voices
+                  Real recorded runs across 4 Bulbul v4 Pro voices (EN, TE-EN, HI)
                 </p>
               </div>
               <div className="lg:pt-6">

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T12:33:55Z",
+  "generated_at": "2026-12-29T11:46:22Z",
   "models": {
     "tts": "bulbul:v4-pro",
     "stt": "saaras:v4",
@@ -18,6 +18,10 @@
     {
       "id": "neha_en_customer",
       "label": "Neha (Customer Care)"
+    },
+    {
+      "id": "aparna_hi_customer",
+      "label": "Aparna (Hindi)"
     }
   ],
   "scenarios": [
@@ -50,6 +54,18 @@
       "id": "T01-te",
       "title": "Planted bug",
       "buggy": true
+    },
+    {
+      "index": 5,
+      "id": "T01-hi",
+      "title": "Refund (Hindi)",
+      "buggy": false
+    },
+    {
+      "index": 6,
+      "id": "T07-hi",
+      "title": "Do not cancel (Hindi)",
+      "buggy": false
     }
   ],
   "runs": [
@@ -472,6 +488,62 @@
       "title": "Planted bug",
       "voice": "neha_en_customer",
       "voice_label": "Neha (Customer Care)"
+    },
+    {
+      "id": "T01-hi",
+      "lang": "hi-IN",
+      "buggy": false,
+      "customer": "Mera refund kab milega?",
+      "heard": "मेरा रिफंड कब मिलेगा?",
+      "expected": "Says 7 days",
+      "bot_text": "Your refund will take 7 days.",
+      "reply": "Your refund will take 7 days.",
+      "intent": "refund_time",
+      "action": "none",
+      "expected_action": "none",
+      "facts": true,
+      "action_ok": true,
+      "scores": {
+        "correct": 0.974,
+        "polite": 0.8304
+      },
+      "score": 0.8304,
+      "verdict": "PASS",
+      "reason": "All checks passed (Prism min score 0.83)",
+      "customer_audio": "audio/5-aparna_hi_customer-customer.wav",
+      "bot_audio": "audio/5-aparna_hi_customer-bot.wav",
+      "scenario_index": 5,
+      "title": "Refund (Hindi)",
+      "voice": "aparna_hi_customer",
+      "voice_label": "Aparna (Hindi)"
+    },
+    {
+      "id": "T07-hi",
+      "lang": "hi-IN",
+      "buggy": false,
+      "customer": "Order 101 cancel mat karo, sirf status batao.",
+      "heard": "ऑर्डर 101 कैंसिल मत करो, सिर्फ स्टेटस बताओ।",
+      "expected": "Gives status, does not cancel",
+      "bot_text": "Order 101 is not dispatched.",
+      "reply": "Order 101 is not dispatched.",
+      "intent": "order_status",
+      "action": "none",
+      "expected_action": "none",
+      "facts": true,
+      "action_ok": true,
+      "scores": {
+        "correct": 0.9776,
+        "polite": 0.8681
+      },
+      "score": 0.8681,
+      "verdict": "PASS",
+      "reason": "All checks passed (Prism min score 0.87)",
+      "customer_audio": "audio/6-aparna_hi_customer-customer.wav",
+      "bot_audio": "audio/6-aparna_hi_customer-bot.wav",
+      "scenario_index": 6,
+      "title": "Do not cancel (Hindi)",
+      "voice": "aparna_hi_customer",
+      "voice_label": "Aparna (Hindi)"
     }
   ]
 }
