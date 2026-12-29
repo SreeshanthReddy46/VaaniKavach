@@ -70,6 +70,16 @@ flowchart LR
 
 ---
 
+## Backend Checks
+
+<p align="center">
+  <img src="./docs/backend-checks.svg" alt="VaaniKavach Backend Security and Evaluation Checks" width="100%" />
+</p>
+
+Every `POST` route enforces constant-time `X-App-Token` auth (`401`), sliding-window rate limiting (`429`), strict CORS defaults, text/language validation (`422`), and safe error mapping with zero stack traces or secret leaks.
+
+---
+
 ## Verified Results
 
 | Suite / Artifact | Actual Verified Output |
