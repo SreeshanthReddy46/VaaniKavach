@@ -202,7 +202,7 @@ export function ArcScenarioList({
       </div>
 
       {/* Mobile / Tablet horizontal scroll strip */}
-      <div className="flex gap-3 overflow-x-auto pb-2 lg:hidden">
+      <div className="flex max-w-full snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:hidden">
         {scenarios.map((sc, pos) => {
           const run = runs.find(
             (r) => r.voice === selectedVoice && r.scenario_index === sc.index

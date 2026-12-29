@@ -96,8 +96,8 @@ export function Navbar() {
             : "rounded-2xl border border-transparent bg-transparent px-2 py-3 sm:px-4"
         }`}
       >
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
             <BotEyes
               size="sm"
               inverted={useLightText}

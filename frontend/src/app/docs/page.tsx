@@ -41,7 +41,7 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#FAF7F2]/92 sm:text-[13px]">
+      <pre className="max-w-full overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-[#FAF7F2]/92 sm:text-[13px]">
         <code>{code}</code>
       </pre>
     </div>
@@ -95,7 +95,7 @@ export default function DocsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#0F0E0D]">
+    <div className="min-h-screen overflow-x-clip bg-[#FAF7F2] text-[#0F0E0D]">
       {/* Minimal docs header */}
       <header className="sticky top-0 z-40 border-b border-[#0F0E0D]/10 bg-[#FAF7F2]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6 py-3">
@@ -205,7 +205,7 @@ export default function DocsPage() {
           </aside>
 
           {/* Main documentation body */}
-          <div className="max-w-3xl space-y-16 text-[15px] leading-relaxed text-[#3A3530]">
+          <div className="min-w-0 max-w-3xl space-y-16 text-[15px] leading-relaxed text-[#3A3530]">
             {/* Overview */}
             <section id="overview" className="scroll-mt-28">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.025em] text-[#0F0E0D] sm:text-3xl">

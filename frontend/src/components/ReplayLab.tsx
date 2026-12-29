@@ -155,8 +155,8 @@ export function ReplayLab() {
         {data && (
           <div className="space-y-6">
             {/* Voice switcher + optional Live Backend trigger */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0F0E0D]/12 pb-3">
-              <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-[#0F0E0D]/12 pb-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span className="text-xs tracking-[0.2em] text-[#6E665C] uppercase">
                   Voice
                 </span>
