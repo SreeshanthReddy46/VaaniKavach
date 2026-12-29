@@ -81,18 +81,31 @@ function loadCases() {
   return cases;
 }
 
-function corsHeaders() {
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://vaanikavach.pages.dev",
+  "http://localhost:3000",
+];
+const CASE_ID_RE = /^T\d{2}-(en|te)$/;
+
+function corsHeaders(request, env) {
+  const allowed = (env?.ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS.join(","))
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const origin = request?.headers?.get("Origin") || "";
+  const allowOrigin = allowed.includes(origin) ? origin : allowed[0] || "";
   return {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-App-Token",
+    Vary: "Origin",
   };
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, request = null, env = null) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(request, env) },
   });
 }
 
@@ -309,7 +322,7 @@ function mapSarvamError(err) {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders() });
+      return new Response(null, { status: 204, headers: corsHeaders(request, env) });
     }
 
     const url = new URL(request.url);
@@ -374,6 +387,9 @@ export default {
         if (path.startsWith("/api/run/")) {
           const caseId = decodeURIComponent(path.slice("/api/run/".length));
           const buggy = url.searchParams.get("buggy") === "true";
+          if (!CASE_ID_RE.test(caseId)) {
+            return jsonResponse({ detail: `Unknown test case: ${caseId}` }, 404);
+          }
           const target = loadCases().find((c) => c.id === caseId);
           if (!target) {
             return jsonResponse({ detail: `Unknown test case: ${caseId}` }, 404);

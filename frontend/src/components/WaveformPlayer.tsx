@@ -48,6 +48,7 @@ export function WaveformPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [hoverPct, setHoverPct] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
 
   // Decode real .wav audio into waveform peaks.
   useEffect(() => {
@@ -55,6 +56,7 @@ export function WaveformPlayer({
     setPeaks(fallbackPeaks(normalizedSrc));
     setCurrentTime(0);
     setDuration(0);
+    setAudioError(null);
 
     const decode = async () => {
       try {
@@ -133,6 +135,7 @@ export function WaveformPlayer({
         preload="metadata"
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onError={() => setAudioError("Audio clip unavailable right now.")}
         onEnded={() => {
           setCurrentTime(0);
           if (isPlaying) onPlayToggle();
@@ -239,6 +242,12 @@ export function WaveformPlayer({
           )}
         </div>
       </div>
+
+      {audioError && (
+        <p className={`mt-2 text-xs ${dark ? "text-[#FAF7F2]/70" : "text-[#991b1b]"}`}>
+          {audioError}
+        </p>
+      )}
     </div>
   );
 }

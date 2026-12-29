@@ -11,7 +11,8 @@ const TOC = [
   { id: "overview", label: "Overview" },
   { id: "architecture", label: "Architecture & Safety" },
   { id: "quickstart", label: "Quick Start" },
-  { id: "connect", label: "Connect & Deploy" },
+  { id: "integrate", label: "Connect Your Site" },
+  { id: "connect", label: "Deploy Guide" },
   { id: "api", label: "API Reference" },
   { id: "verdicts", label: "Verdicts & Rules" },
   { id: "notes", label: "Important Notes" },
@@ -314,10 +315,95 @@ pnpm --dir frontend dev
               </NoteBlock>
             </section>
 
+            {/* Connect Your Site / User Integration Guide */}
+            <section id="integrate" className="scroll-mt-28">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.025em] text-[#0F0E0D] sm:text-3xl">
+                Connect Your Own Site or Bot
+              </h2>
+              <p className="mt-3">
+                You can integrate VaaniKavach into any web app, CI check, or voice-bot repo in
+                three ways — without ever exposing your Sarvam API key or app token to visitors.
+              </p>
+
+              <h3 className="mt-6 text-base font-semibold text-[#0F0E0D]">
+                Option 1 — Call the API from your backend or server route
+              </h3>
+              <p className="mt-1.5 text-sm">
+                Add your site origin to <code>ALLOWED_ORIGINS</code> on the backend, then call
+                VaaniKavach from a server-side endpoint (Next.js API route, Express, FastAPI,
+                or Cloudflare Worker) so <code>X-App-Token</code> stays secret.
+              </p>
+              <CodeBlock
+                label="Server-side JavaScript / Next.js Route"
+                code={`// app/api/check-bot/route.ts (runs on the server only)
+export async function POST(req: Request) {
+  const { caseId = "T01-te", buggy = false } = await req.json();
+  const res = await fetch(
+    \`\${process.env.VAANIKAVACH_API_URL}/api/run/\${encodeURIComponent(caseId)}?buggy=\${buggy}\`,
+    {
+      method: "POST",
+      headers: { "X-App-Token": process.env.VAANIKAVACH_APP_TOKEN! },
+    }
+  );
+  return Response.json(await res.json(), { status: res.status });
+}`}
+              />
+
+              <h3 className="mt-6 text-base font-semibold text-[#0F0E0D]">
+                Option 2 — Plug in your own bot &amp; policy rules
+              </h3>
+              <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">
+                <li>
+                  Update <code>POLICY</code> and <code>ORDERS</code> in{" "}
+                  <code>backend/app/bot/policy.py</code> to match your own business rules.
+                </li>
+                <li>
+                  Swap the demo logic inside <code>handle(text)</code> in{" "}
+                  <code>backend/app/bot/agent.py</code> to forward the transcribed text to your
+                  own bot endpoint and return <code>&#123;&quot;reply&quot;, &quot;action&quot;, &quot;intent&quot;&#125;</code>.
+                </li>
+                <li>
+                  Add your test sentences (English, Telugu-English mix, or Hindi) in{" "}
+                  <code>backend/app/evaluator/cases.py</code> with expected facts and actions.
+                </li>
+                <li>
+                  Run <code>pytest -v</code> to verify rules offline, then call{" "}
+                  <code>POST /api/run/&#123;case_id&#125;</code> to test with real voice.
+                </li>
+              </ol>
+
+              <h3 className="mt-6 text-base font-semibold text-[#0F0E0D]">
+                Option 3 — Publish a static replay dashboard for your team
+              </h3>
+              <p className="mt-1.5 text-sm">
+                Want stakeholders to hear your test results without giving them API keys or
+                spending credits on every visit? Export recorded runs once and host the static
+                site anywhere (Cloudflare Pages, Vercel, or Netlify).
+              </p>
+              <CodeBlock
+                label="Export & host your own replay"
+                code={`# 1. Generate recorded runs and .wav files locally
+backend\\.venv\\Scripts\\python.exe backend\\export_demo.py
+
+# 2. Build static frontend (zero keys required)
+pnpm --dir frontend build
+
+# 3. Deploy frontend/out to Cloudflare Pages (or any static host)
+npx wrangler pages deploy frontend/out --project-name your-project-name`}
+              />
+
+              <NoteBlock title="Security checklist before connecting your site">
+                Never paste <code>SARVAM_API_KEY</code> or <code>APP_TOKEN</code> into
+                client-side JavaScript, HTML, or <code>NEXT_PUBLIC_</code> variables. Restrict{" "}
+                <code>ALLOWED_ORIGINS</code> to your exact domain (for example{" "}
+                <code>https://yoursite.com</code>).
+              </NoteBlock>
+            </section>
+
             {/* Connect & Deploy */}
             <section id="connect" className="scroll-mt-28">
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.025em] text-[#0F0E0D] sm:text-3xl">
-                Connect &amp; Deploy
+                Deploy Guide
               </h2>
               <p className="mt-3">
                 Every <code>POST</code> endpoint requires the{" "}

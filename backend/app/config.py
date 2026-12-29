@@ -16,7 +16,10 @@ WRITABLE_DATA_DIR: Path = Path("/tmp/vaanikavach/data") if IS_VERCEL else DATA_D
 AUDIO_DIR: Path = Path("/tmp/vaanikavach/audio") if IS_VERCEL else DATA_DIR / "audio"
 ALLOWED_ORIGINS: list[str] = [
     origin.strip()
-    for origin in os.getenv("ALLOWED_ORIGINS", "*").split(",")
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "https://vaanikavach.pages.dev,http://localhost:3000",
+    ).split(",")
     if origin.strip()
 ]
 
